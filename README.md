@@ -1,18 +1,20 @@
 # PaperView
 
-Leichtgewichtiger, 100 % offline-fähiger Android-Standard-Viewer für `.txt`, `.md` und `.html`, visuell angelehnt an **PaperKnife+**.
+Leichtgewichtiger, 100 % offline-fähiger Android-Standard-Viewer für `.txt`, `.md`, `.html`, `.json` und Syslog/Logs, visuell angelehnt an **PaperKnife+**.
 
 - **Paket:** `io.github.tuxlux40.paperview`
-- **Version:** `0.1.0` (`minSdk 26`, `targetSdk 35`)
+- **Version:** `0.2.0` (`minSdk 26`, `targetSdk 35`)
 - **Berechtigungen:** Keine (`INTERNET`, Speicherzugriff und Backup deaktiviert)
 
 ## Unterstützte Formate
 
 | Format | Endungen | MIME-Types | Renderer |
 | --- | --- | --- | --- |
-| Text | `.txt`, `.text`, `.log`, `.ini`, `.cfg`, `.conf` | `text/plain` | `TextRenderer` (Monospace/Sans, Zeilenumbruch, Zeilennummern, Suche) |
+| Text | `.txt`, `.text`, `.ini`, `.cfg`, `.conf` | `text/plain` | `TextRenderer` (Monospace/Sans, Zeilenumbruch, Zeilennummern, Suche) |
 | Markdown | `.md`, `.markdown`, `.mdown`, `.mkd` | `text/markdown`, `text/x-markdown` | `MarkdownRenderer` (Offline GFM -> HTML + Quelltext-Toggle) |
 | HTML | `.html`, `.htm`, `.xhtml` | `text/html`, `application/xhtml+xml` | `HtmlRenderer` (Isolierter Offline-WebView, JS standardmäßig aus + Quelltext-Toggle) |
+| JSON | `.json`, `.jsonl`, `.ndjson` | `application/json`, `text/json`, `application/x-ndjson`, `application/jsonlines` | `JsonRenderer` (Baum, Pretty-Print, Filter, Quelltext) |
+| Syslog / Logs | `.log`, `.syslog`, `.out`, `.err` | `text/x-log`, `application/x-syslog` | `SyslogRenderer` (Level-, Dienst- und Textfilter, Kompakt/Voll, Sortierung) |
 
 ## Weitere Dateitypen ergänzen
 

@@ -27,6 +27,8 @@ fun FormatIconChip(
     val icon = when (format.id) {
         "md" -> PaperIcons.Markdown
         "html" -> PaperIcons.Code
+        "json" -> PaperIcons.Code
+        "syslog" -> PaperIcons.FileText
         else -> PaperIcons.FileText
     }
     Box(

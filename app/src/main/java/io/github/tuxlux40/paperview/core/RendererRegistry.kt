@@ -1,7 +1,9 @@
 package io.github.tuxlux40.paperview.core
 
 import io.github.tuxlux40.paperview.renderers.HtmlRenderer
+import io.github.tuxlux40.paperview.renderers.JsonRenderer
 import io.github.tuxlux40.paperview.renderers.MarkdownRenderer
+import io.github.tuxlux40.paperview.renderers.SyslogRenderer
 import io.github.tuxlux40.paperview.renderers.TextRenderer
 
 /**
@@ -15,6 +17,8 @@ object RendererRegistry {
         // Order determines sniff precedence: structured formats before generic fallback.
         register(HtmlRenderer())
         register(MarkdownRenderer())
+        register(JsonRenderer())
+        register(SyslogRenderer())
         register(TextRenderer())
     }
 
@@ -31,8 +35,10 @@ object RendererRegistry {
         listOfNotNull(
             findById("txt")?.format,
             findById("md")?.format,
-            findById("html")?.format
-        ) + renderers.map { it.format }.filterNot { it.id in setOf("txt", "md", "html") }
+            findById("html")?.format,
+            findById("json")?.format,
+            findById("syslog")?.format
+        ) + renderers.map { it.format }.filterNot { it.id in setOf("txt", "md", "html", "json", "syslog") }
 
     fun findById(id: String): DocumentRenderer? =
         renderers.firstOrNull { it.format.id.equals(id, ignoreCase = true) }

@@ -49,7 +49,7 @@ jobs:
           NOTES=$(printf '%s\n' \
             "PaperView ${TAG} is a lightweight offline Android viewer that can be set as the default app for text documents." \
             "" \
-            "- Opens TXT, Markdown, and HTML files." \
+            "- Opens TXT, Markdown, HTML, JSON, and syslog/log files." \
             "- UI inspired by PaperKnife+." \
             "- 100% offline, with no internet permission and no storage permission." \
             "- SHA-256 of \`${ASSET}\`: \`${SHA256}\`")

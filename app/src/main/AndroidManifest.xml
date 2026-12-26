@@ -38,6 +38,12 @@
                 <data android:mimeType="text/x-markdown" />
                 <data android:mimeType="text/html" />
                 <data android:mimeType="application/xhtml+xml" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="text/json" />
+                <data android:mimeType="application/x-ndjson" />
+                <data android:mimeType="application/jsonlines" />
+                <data android:mimeType="text/x-log" />
+                <data android:mimeType="application/x-syslog" />
             </intent-filter>
 
             <!-- Extension fallback for file managers reporting octet-stream or */* -->
@@ -70,6 +76,34 @@
                 <data android:pathPattern=".*\\..*\\.htm" />
                 <data android:pathPattern=".*\\..*\\..*\\.htm" />
                 <data android:pathPattern=".*\\.HTM" />
+                <data android:pathPattern=".*\\.json" />
+                <data android:pathPattern=".*\\..*\\.json" />
+                <data android:pathPattern=".*\\..*\\..*\\.json" />
+                <data android:pathPattern=".*\\.JSON" />
+                <data android:pathPattern=".*\\.jsonl" />
+                <data android:pathPattern=".*\\..*\\.jsonl" />
+                <data android:pathPattern=".*\\..*\\..*\\.jsonl" />
+                <data android:pathPattern=".*\\.JSONL" />
+                <data android:pathPattern=".*\\.ndjson" />
+                <data android:pathPattern=".*\\..*\\.ndjson" />
+                <data android:pathPattern=".*\\..*\\..*\\.ndjson" />
+                <data android:pathPattern=".*\\.NDJSON" />
+                <data android:pathPattern=".*\\.log" />
+                <data android:pathPattern=".*\\..*\\.log" />
+                <data android:pathPattern=".*\\..*\\..*\\.log" />
+                <data android:pathPattern=".*\\.LOG" />
+                <data android:pathPattern=".*\\.syslog" />
+                <data android:pathPattern=".*\\..*\\.syslog" />
+                <data android:pathPattern=".*\\..*\\..*\\.syslog" />
+                <data android:pathPattern=".*\\.SYSLOG" />
+                <data android:pathPattern=".*\\.out" />
+                <data android:pathPattern=".*\\..*\\.out" />
+                <data android:pathPattern=".*\\..*\\..*\\.out" />
+                <data android:pathPattern=".*\\.OUT" />
+                <data android:pathPattern=".*\\.err" />
+                <data android:pathPattern=".*\\..*\\.err" />
+                <data android:pathPattern=".*\\..*\\..*\\.err" />
+                <data android:pathPattern=".*\\.ERR" />
             </intent-filter>
 
             <!-- File/extension fallback without MIME type (some file managers omit MIME) -->
@@ -84,6 +118,13 @@
                 <data android:pathPattern=".*\\.markdown" />
                 <data android:pathPattern=".*\\.html" />
                 <data android:pathPattern=".*\\.htm" />
+                <data android:pathPattern=".*\\.json" />
+                <data android:pathPattern=".*\\.jsonl" />
+                <data android:pathPattern=".*\\.ndjson" />
+                <data android:pathPattern=".*\\.log" />
+                <data android:pathPattern=".*\\.syslog" />
+                <data android:pathPattern=".*\\.out" />
+                <data android:pathPattern=".*\\.err" />
             </intent-filter>
 
             <!-- Share sheet target (ACTION_SEND) -->
@@ -94,6 +135,12 @@
                 <data android:mimeType="text/markdown" />
                 <data android:mimeType="text/x-markdown" />
                 <data android:mimeType="text/html" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="text/json" />
+                <data android:mimeType="application/x-ndjson" />
+                <data android:mimeType="application/jsonlines" />
+                <data android:mimeType="text/x-log" />
+                <data android:mimeType="application/x-syslog" />
             </intent-filter>
         </activity>
     </application>

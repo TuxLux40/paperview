@@ -35,7 +35,7 @@ data class DocumentFormat(
             displayName = "Textdatei",
             badge = "TXT",
             description = "Reiner Text mit Zeilenumbruch & Zeilennummern",
-            extensions = setOf("txt", "text", "log", "ini", "cfg", "conf"),
+            extensions = setOf("txt", "text", "ini", "cfg", "conf"),
             mimeTypes = setOf("text/plain"),
             accentColor = Color(0xFF64748B),
             capabilities = FormatCapabilities(
@@ -80,6 +80,42 @@ data class DocumentFormat(
                 supportsLineNumbers = true,
                 supportsFontFamilyToggle = true,
                 supportsJsToggle = true,
+                supportsSearch = true
+            )
+        )
+
+        val Json = DocumentFormat(
+            id = "json",
+            displayName = "JSON",
+            badge = "JSON",
+            description = "Baumansicht, Pretty-Print, Filter und Quelltext",
+            extensions = setOf("json", "jsonl", "ndjson"),
+            mimeTypes = setOf("application/json", "text/json", "application/x-ndjson", "application/jsonlines"),
+            accentColor = Color(0xFFFFD166),
+            capabilities = FormatCapabilities(
+                supportsRawToggle = true,
+                supportsWrapToggle = true,
+                supportsLineNumbers = true,
+                supportsFontFamilyToggle = false,
+                supportsJsToggle = false,
+                supportsSearch = true
+            )
+        )
+
+        val Syslog = DocumentFormat(
+            id = "syslog",
+            displayName = "Syslog / Logs",
+            badge = "LOG",
+            description = "Level-, Dienst- und Textfilter mit Ansichtsoptionen",
+            extensions = setOf("log", "syslog", "out", "err"),
+            mimeTypes = setOf("text/x-log", "application/x-syslog"),
+            accentColor = Color(0xFF38BDF8),
+            capabilities = FormatCapabilities(
+                supportsRawToggle = true,
+                supportsWrapToggle = true,
+                supportsLineNumbers = true,
+                supportsFontFamilyToggle = false,
+                supportsJsToggle = false,
                 supportsSearch = true
             )
         )

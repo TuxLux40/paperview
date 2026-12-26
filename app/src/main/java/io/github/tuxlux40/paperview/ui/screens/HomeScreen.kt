@@ -91,12 +91,6 @@ fun HomeScreen(
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.onBackground
                         )
-                        Text(
-                            text = "+",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = PaperPink
-                        )
                     }
                 }
 
@@ -182,7 +176,7 @@ fun HomeScreen(
 
         item(key = "footer") {
             Text(
-                text = "PaperView 0.1.0 · 100 % offline · Keine Berechtigungen",
+                text = "PaperView 0.2.0 · 100 % offline · Keine Berechtigungen",
                 style = MaterialTheme.typography.bodyMedium,
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
@@ -476,7 +470,7 @@ private fun DefaultHandlerHintCard() {
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = "Öffne im Dateimanager eine .txt-, .md- oder .html-Datei, wähle PaperView und tippe auf „Immer“.",
+                text = "Öffne im Dateimanager eine .txt-, .md-, .html-, .json- oder .log-Datei, wähle PaperView und tippe auf „Immer“.",
                 style = MaterialTheme.typography.bodyMedium,
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant

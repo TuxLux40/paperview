@@ -50,7 +50,7 @@ fun ViewerOptionsSheet(
     onJsToggleRequest: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val isRawActive = !format.capabilities.supportsRawToggle || state.showRaw
+    val isRawActive = !format.capabilities.supportsRawToggle || state.showRaw || format.id == "json" || format.id == "syslog"
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
