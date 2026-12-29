@@ -1,6 +1,8 @@
 package io.github.tuxlux40.paperview.core
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
+import io.github.tuxlux40.paperview.R
 
 /**
  * Capability flags describing which viewer controls a format renderer supports.
@@ -21,9 +23,9 @@ data class FormatCapabilities(
  */
 data class DocumentFormat(
     val id: String,
-    val displayName: String,
+    @StringRes val displayNameRes: Int,
     val badge: String,
-    val description: String,
+    @StringRes val descriptionRes: Int,
     val extensions: Set<String>,
     val mimeTypes: Set<String>,
     val accentColor: Color,
@@ -32,9 +34,9 @@ data class DocumentFormat(
     companion object {
         val PlainText = DocumentFormat(
             id = "txt",
-            displayName = "Textdatei",
+            displayNameRes = R.string.format_txt_name,
             badge = "TXT",
-            description = "Reiner Text mit Zeilenumbruch & Zeilennummern",
+            descriptionRes = R.string.format_txt_description,
             extensions = setOf("txt", "text", "ini", "cfg", "conf"),
             mimeTypes = setOf("text/plain"),
             accentColor = Color(0xFF64748B),
@@ -50,9 +52,9 @@ data class DocumentFormat(
 
         val Markdown = DocumentFormat(
             id = "md",
-            displayName = "Markdown",
+            displayNameRes = R.string.format_md_name,
             badge = "MD",
-            description = "Formatierte Vorschau mit Tabellen, Code & Checklisten",
+            descriptionRes = R.string.format_md_description,
             extensions = setOf("md", "markdown", "mdown", "mkd"),
             mimeTypes = setOf("text/markdown", "text/x-markdown"),
             accentColor = Color(0xFF8B5CF6),
@@ -68,9 +70,9 @@ data class DocumentFormat(
 
         val Html = DocumentFormat(
             id = "html",
-            displayName = "HTML",
+            displayNameRes = R.string.format_html_name,
             badge = "HTML",
-            description = "Isolierte Offline-Vorschau (JavaScript standardmäßig aus)",
+            descriptionRes = R.string.format_html_description,
             extensions = setOf("html", "htm", "xhtml"),
             mimeTypes = setOf("text/html", "application/xhtml+xml"),
             accentColor = Color(0xFF2563EB),
@@ -86,9 +88,9 @@ data class DocumentFormat(
 
         val Json = DocumentFormat(
             id = "json",
-            displayName = "JSON",
+            displayNameRes = R.string.format_json_name,
             badge = "JSON",
-            description = "Baumansicht, formatierte Ansicht, Filter und Quelltext",
+            descriptionRes = R.string.format_json_description,
             extensions = setOf("json", "jsonl", "ndjson"),
             mimeTypes = setOf("application/json", "text/json", "application/x-ndjson", "application/jsonlines"),
             accentColor = Color(0xFFD97706),
@@ -104,9 +106,9 @@ data class DocumentFormat(
 
         val Syslog = DocumentFormat(
             id = "syslog",
-            displayName = "Protokolle",
+            displayNameRes = R.string.format_log_name,
             badge = "LOG",
-            description = "Syslog und Android-Logcat mit Schweregrad-, Dienst- und Textfilter",
+            descriptionRes = R.string.format_log_description,
             extensions = setOf("log", "syslog", "out", "err"),
             mimeTypes = setOf("text/x-log", "application/x-syslog"),
             accentColor = Color(0xFF059669),

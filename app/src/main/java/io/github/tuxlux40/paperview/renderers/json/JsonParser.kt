@@ -14,8 +14,35 @@ sealed class JsonValue {
     data object Null : JsonValue()
 }
 
+/** Language-neutral parse error. The UI maps [kind] to a localized string. */
+enum class JsonErrorKind {
+    EMPTY_DOCUMENT,
+    TRAILING_CHARACTERS,
+    NESTING_TOO_DEEP,
+    UNEXPECTED_END,
+    UNEXPECTED_CHARACTER,
+    KEY_MUST_BE_STRING,
+    COLON_EXPECTED,
+    TRAILING_COMMA,
+    COMMA_OR_BRACE_EXPECTED,
+    COMMA_OR_BRACKET_EXPECTED,
+    INCOMPLETE_ESCAPE,
+    INCOMPLETE_UNICODE_ESCAPE,
+    INVALID_UNICODE_ESCAPE,
+    INVALID_ESCAPE,
+    CONTROL_CHARACTER,
+    UNCLOSED_STRING,
+    INCOMPLETE_NUMBER,
+    INVALID_NUMBER,
+    DIGIT_AFTER_DECIMAL_EXPECTED,
+    EXPONENT_EXPECTED,
+    INVALID_LITERAL
+}
+
 data class JsonParseError(
-    val message: String,
+    val kind: JsonErrorKind,
+    /** Extra detail, for example the unexpected character. */
+    val detail: String? = null,
     val line: Int,
     val column: Int,
     val offset: Int
@@ -32,7 +59,7 @@ object JsonParser {
     fun parseDocument(text: String): JsonParseResult {
         val source = text.removePrefix("\uFEFF")
         if (source.isBlank()) {
-            return JsonParseResult.Err(JsonParseError("Leeres Dokument", 1, 1, 0))
+            return JsonParseResult.Err(JsonParseError(JsonErrorKind.EMPTY_DOCUMENT, null, 1, 1, 0))
         }
         val single = Parser(source)
         val singleResult = single.parseValueSafe()
@@ -46,7 +73,7 @@ object JsonParser {
 
         return when (singleResult) {
             is JsonParseResult.Err -> singleResult
-            is JsonParseResult.Ok -> JsonParseResult.Err(single.errorHere("Unerwartete Zeichen nach dem JSON-Wert"))
+            is JsonParseResult.Ok -> JsonParseResult.Err(single.errorHere(JsonErrorKind.TRAILING_CHARACTERS))
         }
     }
 
@@ -213,12 +240,12 @@ object JsonParser {
             }
         }
 
-        fun errorHere(message: String): JsonParseError = makeError(message)
+        fun errorHere(kind: JsonErrorKind): JsonParseError = makeError(kind)
 
         private fun parseValue(depth: Int): JsonValue {
-            if (depth > MAX_DEPTH) fail("Verschachtelung ist zu tief")
+            if (depth > MAX_DEPTH) fail(JsonErrorKind.NESTING_TOO_DEEP)
             skipWs()
-            if (eof()) fail("Unerwartetes Ende der Datei")
+            if (eof()) fail(JsonErrorKind.UNEXPECTED_END)
             return when (val c = src[i]) {
                 '{' -> parseObject(depth)
                 '[' -> parseArray(depth)
@@ -227,7 +254,7 @@ object JsonParser {
                 'f' -> { literal("false"); JsonValue.Bool(false) }
                 'n' -> { literal("null"); JsonValue.Null }
                 '-', in '0'..'9' -> parseNumber()
-                else -> fail("Unerwartetes Zeichen '$c'")
+                else -> fail(JsonErrorKind.UNEXPECTED_CHARACTER, c.toString())
             }
         }
 
@@ -241,10 +268,10 @@ object JsonParser {
             }
             while (true) {
                 skipWs()
-                if (peek() != '"') fail("Schlüssel muss eine Zeichenkette sein")
+                if (peek() != '"') fail(JsonErrorKind.KEY_MUST_BE_STRING)
                 val key = parseString()
                 skipWs()
-                if (peek() != ':') fail("':' nach dem Schlüssel erwartet")
+                if (peek() != ':') fail(JsonErrorKind.COLON_EXPECTED)
                 i++
                 val value = parseValue(depth + 1)
                 members.add(key to value)
@@ -253,13 +280,13 @@ object JsonParser {
                     ',' -> {
                         i++
                         skipWs()
-                        if (peek() == '}') fail("Nachgestelltes Komma ist nicht erlaubt")
+                        if (peek() == '}') fail(JsonErrorKind.TRAILING_COMMA)
                     }
                     '}' -> {
                         i++
                         return JsonValue.Obj(members)
                     }
-                    else -> fail("',' oder '}' erwartet")
+                    else -> fail(JsonErrorKind.COMMA_OR_BRACE_EXPECTED)
                 }
             }
         }
@@ -279,13 +306,13 @@ object JsonParser {
                     ',' -> {
                         i++
                         skipWs()
-                        if (peek() == ']') fail("Nachgestelltes Komma ist nicht erlaubt")
+                        if (peek() == ']') fail(JsonErrorKind.TRAILING_COMMA)
                     }
                     ']' -> {
                         i++
                         return JsonValue.Arr(items)
                     }
-                    else -> fail("',' oder ']' erwartet")
+                    else -> fail(JsonErrorKind.COMMA_OR_BRACKET_EXPECTED)
                 }
             }
         }
@@ -298,7 +325,7 @@ object JsonParser {
                 when {
                     c == '"' -> return sb.toString()
                     c == '\\' -> {
-                        if (eof()) fail("Unvollständige Escape-Sequenz")
+                        if (eof()) fail(JsonErrorKind.INCOMPLETE_ESCAPE)
                         when (val e = src[i++]) {
                             '"' -> sb.append('"')
                             '\\' -> sb.append('\\')
@@ -309,57 +336,57 @@ object JsonParser {
                             'r' -> sb.append('\r')
                             't' -> sb.append('\t')
                             'u' -> {
-                                if (i + 4 > src.length) fail("Unvollständige Unicode-Escape-Sequenz")
+                                if (i + 4 > src.length) fail(JsonErrorKind.INCOMPLETE_UNICODE_ESCAPE)
                                 val hex = src.substring(i, i + 4)
-                                val code = hex.toIntOrNull(16) ?: fail("Ungültige Unicode-Escape-Sequenz")
+                                val code = hex.toIntOrNull(16) ?: fail(JsonErrorKind.INVALID_UNICODE_ESCAPE)
                                 sb.append(code.toChar())
                                 i += 4
                             }
-                            else -> fail("Ungültige Escape-Sequenz")
+                            else -> fail(JsonErrorKind.INVALID_ESCAPE)
                         }
                     }
-                    c.code < 0x20 -> fail("Steuerzeichen in Zeichenkette")
+                    c.code < 0x20 -> fail(JsonErrorKind.CONTROL_CHARACTER)
                     else -> sb.append(c)
                 }
             }
-            fail("Nicht geschlossene Zeichenkette")
+            fail(JsonErrorKind.UNCLOSED_STRING)
         }
 
         private fun parseNumber(): JsonValue.Num {
             val start = i
             if (peek() == '-') i++
-            if (eof()) fail("Unvollständige Zahl")
+            if (eof()) fail(JsonErrorKind.INCOMPLETE_NUMBER)
             if (peek() == '0') {
                 i++
             } else if (peek() in '1'..'9') {
                 while (peek() in '0'..'9') i++
             } else {
-                fail("Ungültige Zahl")
+                fail(JsonErrorKind.INVALID_NUMBER)
             }
             if (peek() == '.') {
                 i++
-                if (peek() !in '0'..'9') fail("Ziffer nach dem Dezimalpunkt erwartet")
+                if (peek() !in '0'..'9') fail(JsonErrorKind.DIGIT_AFTER_DECIMAL_EXPECTED)
                 while (peek() in '0'..'9') i++
             }
             if (peek() == 'e' || peek() == 'E') {
                 i++
                 if (peek() == '+' || peek() == '-') i++
-                if (peek() !in '0'..'9') fail("Exponent erwartet")
+                if (peek() !in '0'..'9') fail(JsonErrorKind.EXPONENT_EXPECTED)
                 while (peek() in '0'..'9') i++
             }
             return JsonValue.Num(src.substring(start, i))
         }
 
         private fun literal(word: String) {
-            if (!src.startsWith(word, i)) fail("Ungültiges Literal")
+            if (!src.startsWith(word, i)) fail(JsonErrorKind.INVALID_LITERAL)
             i += word.length
         }
 
         private fun peek(): Char = if (i < src.length) src[i] else '\u0000'
 
-        private fun fail(message: String): Nothing = throw ParseFail(makeError(message))
+        private fun fail(kind: JsonErrorKind, detail: String? = null): Nothing = throw ParseFail(makeError(kind, detail))
 
-        private fun makeError(message: String): JsonParseError {
+        private fun makeError(kind: JsonErrorKind, detail: String? = null): JsonParseError {
             var line = baseLine
             var col = 1
             var idx = 0
@@ -373,9 +400,9 @@ object JsonParser {
                 }
                 idx++
             }
-            return JsonParseError(message, line, col, baseOffset + i)
+            return JsonParseError(kind, detail, line, col, baseOffset + i)
         }
     }
 
-    private class ParseFail(val error: JsonParseError) : RuntimeException(error.message)
+    private class ParseFail(val error: JsonParseError) : RuntimeException(error.kind.name)
 }

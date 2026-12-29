@@ -1,11 +1,11 @@
 package io.github.tuxlux40.paperview.renderers.syslog
 
-enum class LogSeverity(val label: String) {
-    ERROR("Fehler"),
-    WARN("Warnung"),
-    INFO("Info"),
-    DEBUG("Debug"),
-    OTHER("Sonstige")
+enum class LogSeverity {
+    ERROR,
+    WARN,
+    INFO,
+    DEBUG,
+    OTHER
 }
 
 data class LogEntry(

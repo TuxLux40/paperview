@@ -13,6 +13,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import io.github.tuxlux40.paperview.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,9 +73,9 @@ class HtmlRenderer : DocumentRenderer {
                 val pillBg = if (state.jsEnabled) PvAmber.copy(alpha = 0.14f) else PvEmerald.copy(alpha = 0.12f)
                 val pillColor = if (state.jsEnabled) PvAmber else PvEmerald
                 val label = if (state.jsEnabled) {
-                    "JavaScript aktiv · Netzwerk weiter blockiert"
+                    stringResource(R.string.js_active_banner)
                 } else {
-                    "Skripte erkannt · lokal deaktiviert"
+                    stringResource(R.string.js_detected_banner)
                 }
                 Row(
                     modifier = Modifier
@@ -94,7 +96,7 @@ class HtmlRenderer : DocumentRenderer {
                         modifier = Modifier.weight(1f).padding(end = 8.dp)
                     )
                     Text(
-                        text = if (state.jsEnabled) "Sperren" else "Erlauben",
+                        text = if (state.jsEnabled) stringResource(R.string.js_block) else stringResource(R.string.js_allow),
                         color = if (state.jsEnabled) PvAmber else PvAmber,
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.ExtraBold,

@@ -36,6 +36,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import io.github.tuxlux40.paperview.R
+import io.github.tuxlux40.paperview.core.AppLanguage
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -73,6 +76,8 @@ fun ViewerScreen(
     onWordWrapChange: (Boolean) -> Unit,
     onLineNumbersChange: (Boolean) -> Unit,
     onMonoFontChange: (Boolean) -> Unit,
+    appLanguage: AppLanguage,
+    onLanguageChange: (AppLanguage) -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Manual format override so any file can be opened, for example, in the log viewer.
@@ -118,7 +123,7 @@ fun ViewerScreen(
         ) {
             TopBarCircleButton(
                 icon = PaperIcons.ArrowBack,
-                contentDescription = "Zurück",
+                contentDescription = stringResource(R.string.back),
                 onClick = onBack
             )
             Spacer(Modifier.width(10.dp))
@@ -128,7 +133,7 @@ fun ViewerScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = document.fileName,
+                        text = document.displayName(),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground,
                         maxLines = 1,
@@ -145,7 +150,7 @@ fun ViewerScreen(
                     )
                 }
                 Text(
-                    text = "${document.lineCount} Z. · ${document.formattedSize()} · ${document.charsetName}",
+                    text = stringResource(R.string.document_meta, document.lineCount, document.formattedSize(), document.charsetName),
                     style = MaterialTheme.typography.bodyMedium,
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -158,7 +163,7 @@ fun ViewerScreen(
             if (document.format.capabilities.supportsRawToggle) {
                 TopBarCircleButton(
                     icon = if (state.showRaw) PaperIcons.Eye else PaperIcons.Code,
-                    contentDescription = if (state.showRaw) "Vorschau anzeigen" else "Quelltext anzeigen",
+                    contentDescription = if (state.showRaw) stringResource(R.string.show_preview) else stringResource(R.string.show_source),
                     highlighted = state.showRaw,
                     onClick = { onStateChange(state.copy(showRaw = !state.showRaw, matchCount = 0, activeMatchIndex = 0)) }
                 )
@@ -168,7 +173,7 @@ fun ViewerScreen(
             if (document.format.capabilities.supportsSearch) {
                 TopBarCircleButton(
                     icon = PaperIcons.Search,
-                    contentDescription = "Suchen",
+                    contentDescription = stringResource(R.string.search),
                     highlighted = state.searchVisible,
                     onClick = {
                         val next = !state.searchVisible
@@ -187,7 +192,7 @@ fun ViewerScreen(
 
             TopBarCircleButton(
                 icon = PaperIcons.Sliders,
-                contentDescription = "Darstellung",
+                contentDescription = stringResource(R.string.display_options),
                 onClick = { showOptionsSheet = true }
             )
         }
@@ -215,7 +220,7 @@ fun ViewerScreen(
                 Box(modifier = Modifier.weight(1f)) {
                     if (state.searchQuery.isEmpty()) {
                         Text(
-                            text = "Im Dokument suchen…",
+                            text = stringResource(R.string.search_placeholder),
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
                         )
@@ -313,7 +318,7 @@ fun ViewerScreen(
                     .padding(horizontal = 16.dp, vertical = 6.dp)
             ) {
                 Text(
-                    text = "Hinweis: Datei größer als 6 MB — nur der erste Teil wird angezeigt.",
+                    text = stringResource(R.string.truncated_notice),
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onBackground
@@ -364,7 +369,9 @@ fun ViewerScreen(
                 onMonoFontChange(mono)
                 onStateChange(state.copy(useMonospace = mono))
             },
-            onJsToggleRequest = handleJsToggleRequest
+            onJsToggleRequest = handleJsToggleRequest,
+            appLanguage = appLanguage,
+            onLanguageChange = onLanguageChange
         )
     }
 
@@ -373,11 +380,11 @@ fun ViewerScreen(
             onDismissRequest = { showJsConfirmDialog = false },
             containerColor = MaterialTheme.colorScheme.surface,
             title = {
-                Text(text = "JavaScript aktivieren?", fontWeight = FontWeight.ExtraBold)
+                Text(text = stringResource(R.string.js_enable_title), fontWeight = FontWeight.ExtraBold)
             },
             text = {
                 Text(
-                    text = "JavaScript wird nur für diese Sitzung aktiviert. Netzwerkzugriffe, Dateisystemzugriffe und Speicher bleiben weiterhin vollständig gesperrt.",
+                    text = stringResource(R.string.js_enable_message),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -386,12 +393,12 @@ fun ViewerScreen(
                     showJsConfirmDialog = false
                     onStateChange(state.copy(jsEnabled = true))
                 }) {
-                    Text("Aktivieren", color = PvPrimary, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.enable), color = PvPrimary, fontWeight = FontWeight.ExtraBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showJsConfirmDialog = false }) {
-                    Text("Abbrechen", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -447,13 +454,19 @@ private fun MiniIconButton(
     }
 }
 
+@Composable
 private fun formatChoiceLabel(format: DocumentFormat): String = when (format.id) {
-    "txt" -> "Text"
-    "md" -> "Markdown"
-    "html" -> "HTML"
-    "json" -> "JSON"
-    "syslog" -> "Protokoll"
-    else -> format.displayName
+    "txt" -> stringResource(R.string.format_choice_text)
+    "syslog" -> stringResource(R.string.format_choice_log)
+    else -> stringResource(format.displayNameRes)
+}
+
+/** Localized file name, with a fallback for shared text or files without a display name. */
+@Composable
+private fun LoadedDocument.displayName(): String = when {
+    fileName.isNotBlank() && fileName != "Dokument" -> fileName
+    isInlineText -> stringResource(R.string.shared_text_name, format.extensions.firstOrNull() ?: "txt")
+    else -> stringResource(R.string.untitled_document)
 }
 
 /** Tappable format pill in the document bar. Opens a menu to switch the viewer manually. */
@@ -468,7 +481,7 @@ private fun FormatSwitcher(
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(8.dp))
-                .clickable(onClickLabel = "Format wechseln") { expanded = true }
+                .clickable(onClickLabel = stringResource(R.string.switch_format)) { expanded = true }
         ) {
             FormatPillBadge(
                 label = "${current.badge} ▾",
@@ -481,7 +494,7 @@ private fun FormatSwitcher(
             containerColor = MaterialTheme.colorScheme.surface
         ) {
             Text(
-                text = "Anzeigen als",
+                text = stringResource(R.string.view_as),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -494,7 +507,9 @@ private fun FormatSwitcher(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FormatPillBadge(label = format.badge, accent = format.accentColor)
                             Text(
-                                text = formatChoiceLabel(format) + if (format.id == detected.id) " (erkannt)" else "",
+                                text = formatChoiceLabel(format).let { label ->
+                                    if (format.id == detected.id) stringResource(R.string.format_detected_suffix, label) else label
+                                },
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                 color = if (selected) PvPrimary else MaterialTheme.colorScheme.onSurface
                             )

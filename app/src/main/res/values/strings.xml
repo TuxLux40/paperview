@@ -1,5 +1,163 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PaperView</string>
-    <string name="open_in_paperview">In PaperView öffnen</string>
+    <string name="open_in_paperview">Open in PaperView</string>
+
+    <!-- Home screen -->
+    <string name="home_tagline">OFFLINE DOCUMENT VIEWER</string>
+    <string name="toggle_theme">Toggle appearance</string>
+    <string name="open_document">Open document</string>
+    <string name="open_document_hint">Pick a file from storage or tap one in your file manager.</string>
+    <string name="choose_file">Choose file</string>
+    <string name="offline_badge">100% offline</string>
+    <string name="recently_opened">Recently opened</string>
+    <string name="clear">Clear</string>
+    <string name="no_recent_files">No files opened yet</string>
+    <string name="remove">Remove</string>
+    <string name="supported_formats">Supported formats</string>
+    <string name="footer_info">PaperView %1$s · 100%% offline · No permissions</string>
+    <string name="untitled_document">Document</string>
+    <string name="shared_text_name">Shared text.%1$s</string>
+
+    <!-- Default app -->
+    <string name="default_app_title">Set as default</string>
+    <string name="default_app_hint">Tap here to see how to make PaperView the default app for text files.</string>
+    <string name="default_app_explanation">Android does not allow apps to set themselves as the default. In the PaperView app settings, you will find the supported links under “Open by default”.</string>
+    <string name="default_app_tip">Tip: In your file manager, tap a .txt, .md, .html, .json or .log file → “Open with” → PaperView → “Always”.</string>
+    <string name="default_app_open_failed">The app settings could not be opened. Open them manually: Settings → Apps → PaperView.</string>
+    <string name="open_app_settings">Open app settings</string>
+
+    <!-- Common actions -->
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="loading_document">Loading document…</string>
+
+    <!-- Load errors -->
+    <string name="error_unreadable_title">Cannot read file</string>
+    <string name="error_unreadable_message">No read stream could be opened for this location.</string>
+    <string name="error_access_denied_title">Access denied</string>
+    <string name="error_access_denied_message">Read permission for this file has expired. Please open it again from the file picker.</string>
+    <string name="error_open_failed_title">Could not open file</string>
+    <string name="error_unknown_read">Unknown read error.</string>
+
+    <!-- Viewer -->
+    <string name="back">Back</string>
+    <string name="show_preview">Show preview</string>
+    <string name="show_source">Show source</string>
+    <string name="search">Search</string>
+    <string name="display_options">Display options</string>
+    <string name="search_placeholder">Search in document…</string>
+    <string name="truncated_notice">Note: The file is larger than 6 MB, so only the first part is shown.</string>
+    <string name="document_meta">%1$d lines · %2$s · %3$s</string>
+    <string name="js_enable_title">Enable JavaScript?</string>
+    <string name="js_enable_message">JavaScript is enabled for this session only. Network access, file system access and storage remain fully blocked.</string>
+    <string name="enable">Enable</string>
+    <string name="switch_format">Switch format</string>
+    <string name="view_as">View as</string>
+    <string name="format_detected_suffix">%1$s (detected)</string>
+    <string name="format_choice_text">Text</string>
+    <string name="format_choice_log">Log</string>
+
+    <!-- Formats -->
+    <string name="format_txt_name">Text file</string>
+    <string name="format_txt_description">Plain text with word wrap and line numbers</string>
+    <string name="format_md_name">Markdown</string>
+    <string name="format_md_description">Formatted preview with tables, code and checklists</string>
+    <string name="format_html_name">HTML</string>
+    <string name="format_html_description">Sandboxed offline preview (JavaScript off by default)</string>
+    <string name="format_json_name">JSON</string>
+    <string name="format_json_description">Tree view, formatted view, filter and source</string>
+    <string name="format_log_name">Logs</string>
+    <string name="format_log_description">Syslog and Android logcat with severity, service and text filters</string>
+
+    <!-- Display options sheet -->
+    <string name="options_display">DISPLAY</string>
+    <string name="font_size">Font size</string>
+    <string name="smaller">Smaller</string>
+    <string name="larger">Larger</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme_system">Automatic</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="options_text_view">TEXT VIEW</string>
+    <string name="word_wrap">Word wrap</string>
+    <string name="word_wrap_hint">Wrap long lines at the screen edge</string>
+    <string name="line_numbers">Line numbers</string>
+    <string name="line_numbers_hint">Show a narrow number column on the left</string>
+    <string name="monospace_font">Monospace font</string>
+    <string name="monospace_font_hint">Fixed character width for code and tables</string>
+    <string name="options_security">SECURITY</string>
+    <string name="allow_javascript">Allow JavaScript</string>
+    <string name="allow_javascript_hint">Local only; network access always stays blocked</string>
+
+    <!-- Language -->
+    <string name="language">Language</string>
+    <string name="language_english">English (Default)</string>
+    <string name="language_german">Deutsch</string>
+    <string name="language_system">System</string>
+    <string name="language_code_en">EN</string>
+    <string name="language_code_de">DE</string>
+    <string name="language_code_system">SYS</string>
+
+    <!-- HTML viewer -->
+    <string name="js_active_banner">JavaScript active · network still blocked</string>
+    <string name="js_detected_banner">Scripts detected · disabled locally</string>
+    <string name="js_block">Block</string>
+    <string name="js_allow">Allow</string>
+
+    <!-- Markdown -->
+    <string name="markdown_image_fallback">Image</string>
+
+    <!-- JSON viewer -->
+    <string name="json_loading">Reading JSON…</string>
+    <string name="json_error_banner">JSON error at line %1$d, column %2$d: %3$s</string>
+    <string name="json_mode_tree">Tree</string>
+    <string name="json_mode_formatted">Formatted</string>
+    <string name="json_expand_all">Expand all</string>
+    <string name="json_collapse_all">Collapse all</string>
+    <string name="copy">Copy</string>
+    <string name="json_filter_placeholder">Filter by key or value…</string>
+    <string name="json_matches">%1$d matches</string>
+    <string name="json_err_empty">Empty document</string>
+    <string name="json_err_trailing">Unexpected characters after the JSON value</string>
+    <string name="json_err_depth">Nesting is too deep</string>
+    <string name="json_err_unexpected_end">Unexpected end of file</string>
+    <string name="json_err_unexpected_char">Unexpected character \u2018%1$s\u2019</string>
+    <string name="json_err_key_string">Key must be a string</string>
+    <string name="json_err_colon">Expected \u2018:\u2019 after the key</string>
+    <string name="json_err_trailing_comma">Trailing commas are not allowed</string>
+    <string name="json_err_comma_or_brace">Expected \u2018,\u2019 or \u2018}\u2019</string>
+    <string name="json_err_comma_or_bracket">Expected \u2018,\u2019 or \u2018]\u2019</string>
+    <string name="json_err_escape_incomplete">Incomplete escape sequence</string>
+    <string name="json_err_unicode_incomplete">Incomplete Unicode escape sequence</string>
+    <string name="json_err_unicode_invalid">Invalid Unicode escape sequence</string>
+    <string name="json_err_escape_invalid">Invalid escape sequence</string>
+    <string name="json_err_control_char">Control character in string</string>
+    <string name="json_err_unterminated_string">Unterminated string</string>
+    <string name="json_err_number_incomplete">Incomplete number</string>
+    <string name="json_err_number_invalid">Invalid number</string>
+    <string name="json_err_fraction_digit">Expected a digit after the decimal point</string>
+    <string name="json_err_exponent">Expected an exponent</string>
+    <string name="json_err_literal">Invalid literal</string>
+
+    <!-- Log viewer -->
+    <string name="log_loading">Reading log…</string>
+    <string name="log_chip_all">All</string>
+    <string name="severity_error">Error</string>
+    <string name="severity_warn">Warn</string>
+    <string name="severity_info">Info</string>
+    <string name="severity_debug">Debug</string>
+    <string name="severity_other">Other</string>
+    <string name="severity_badge_error">ERROR</string>
+    <string name="severity_badge_warn">WARN</string>
+    <string name="severity_badge_info">INFO</string>
+    <string name="severity_badge_debug">DEBUG</string>
+    <string name="severity_badge_other">LOG</string>
+    <string name="log_chip_count">%1$s %2$s</string>
+    <string name="log_services">Services</string>
+    <string name="log_filter_placeholder">Filter log lines…</string>
+    <string name="log_compact">Compact</string>
+    <string name="log_full">Full</string>
+    <string name="log_newest_first">Newest first</string>
+    <string name="log_oldest_first">Oldest first</string>
 </resources>

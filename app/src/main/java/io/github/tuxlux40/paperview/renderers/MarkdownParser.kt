@@ -8,18 +8,18 @@ package io.github.tuxlux40.paperview.renderers
  */
 object MarkdownParser {
 
-    fun toStyledHtml(markdown: String, isDark: Boolean): String {
-        val bodyHtml = convert(markdown)
+    fun toStyledHtml(markdown: String, isDark: Boolean, imageFallback: String = "Image", htmlLang: String = "en"): String {
+        val bodyHtml = convert(markdown, imageFallback)
         val css = buildCss(isDark)
         return "<!DOCTYPE html>\n" +
-            "<html lang=\"de\"><head>\n" +
+            "<html lang=\"$htmlLang\"><head>\n" +
             "<meta charset=\"UTF-8\">\n" +
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=3.0\">\n" +
             "<style>" + css + "</style></head>\n" +
             "<body><article class=\"doc\">" + bodyHtml + "</article></body></html>"
     }
 
-    private fun convert(raw: String): String {
+    private fun convert(raw: String, imageFallback: String): String {
         val lines = raw.replace("\r\n", "\n").replace("\r", "\n").split('\n')
         val out = StringBuilder(raw.length + 512)
         var i = 0
@@ -28,7 +28,7 @@ object MarkdownParser {
 
         fun flushParagraph() {
             if (inParagraph && paraBuf.isNotEmpty()) {
-                out.append("<p>").append(formatInline(paraBuf.toString().trim())).append("</p>\n")
+                out.append("<p>").append(formatInline(paraBuf.toString().trim(), imageFallback)).append("</p>\n")
                 paraBuf.clear()
             }
             inParagraph = false
@@ -75,7 +75,7 @@ object MarkdownParser {
                 flushParagraph()
                 val level = headingMatch.groupValues[1].length.coerceIn(1, 6)
                 val text = headingMatch.groupValues[2].trim().trimEnd('#').trim()
-                out.append("<h$level>").append(formatInline(text)).append("</h$level>\n")
+                out.append("<h$level>").append(formatInline(text, imageFallback)).append("</h$level>\n")
                 i++
                 continue
             }
@@ -87,7 +87,7 @@ object MarkdownParser {
                     quoteLines.add(lines[i].trim().removePrefix(">").removePrefix(" "))
                     i++
                 }
-                out.append("<blockquote>").append(convert(quoteLines.joinToString("\n"))).append("</blockquote>\n")
+                out.append("<blockquote>").append(convert(quoteLines.joinToString("\n"), imageFallback)).append("</blockquote>\n")
                 continue
             }
 
@@ -106,7 +106,7 @@ object MarkdownParser {
                 out.append("<div class=\"table-wrap\"><table><thead><tr>")
                 headers.forEachIndexed { idx, cell ->
                     val align = alignments.getOrElse(idx) { "left" }
-                    out.append("<th style=\"text-align:$align\">").append(formatInline(cell)).append("</th>")
+                    out.append("<th style=\"text-align:$align\">").append(formatInline(cell, imageFallback)).append("</th>")
                 }
                 out.append("</tr></thead><tbody>\n")
                 while (i < lines.size && lines[i].trim().contains('|') && lines[i].trim().isNotEmpty()) {
@@ -115,7 +115,7 @@ object MarkdownParser {
                     for (c in headers.indices) {
                         val align = alignments.getOrElse(c) { "left" }
                         val cellText = cells.getOrElse(c) { "" }
-                        out.append("<td style=\"text-align:$align\">").append(formatInline(cellText)).append("</td>")
+                        out.append("<td style=\"text-align:$align\">").append(formatInline(cellText, imageFallback)).append("</td>")
                     }
                     out.append("</tr>\n")
                     i++
@@ -137,10 +137,10 @@ object MarkdownParser {
                         val cls = if (checked) "task done" else "task"
                         val mark = if (checked) "✓" else ""
                         out.append("<li class=\"$cls\"><span class=\"box\">$mark</span><span>")
-                            .append(formatInline(body))
+                            .append(formatInline(body, imageFallback))
                             .append("</span></li>\n")
                     } else {
-                        out.append("<li>").append(formatInline(content)).append("</li>\n")
+                        out.append("<li>").append(formatInline(content, imageFallback)).append("</li>\n")
                     }
                     i++
                 }
@@ -153,7 +153,7 @@ object MarkdownParser {
                 out.append("<ol>\n")
                 while (i < lines.size) {
                     val m = OL_ITEM_REGEX.matchEntire(lines[i]) ?: break
-                    out.append("<li>").append(formatInline(m.groupValues[2])).append("</li>\n")
+                    out.append("<li>").append(formatInline(m.groupValues[2], imageFallback)).append("</li>\n")
                     i++
                 }
                 out.append("</ol>\n")
@@ -178,7 +178,7 @@ object MarkdownParser {
         return clean.split('|').map { it.trim() }
     }
 
-    private fun formatInline(text: String): String {
+    private fun formatInline(text: String, imageFallback: String): String {
         val codePlaceholders = mutableListOf<String>()
         var s = INLINE_CODE_REGEX.replace(text) { m ->
             val token = "\u0000CODE${codePlaceholders.size}\u0000"
@@ -189,7 +189,7 @@ object MarkdownParser {
         s = escapeHtml(s)
 
         s = IMAGE_REGEX.replace(s) { m ->
-            val alt = m.groupValues[1].ifBlank { "Bild" }
+            val alt = m.groupValues[1].ifBlank { imageFallback }
             "<span class=\"img-stub\">▣ $alt</span>"
         }
 

@@ -2,13 +2,15 @@ package io.github.tuxlux40.paperview.core
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
+import io.github.tuxlux40.paperview.R
 import org.json.JSONArray
 import org.json.JSONObject
 
-enum class ThemeMode(val label: String) {
-    SYSTEM("Automatisch"),
-    LIGHT("Hell"),
-    DARK("Dunkel");
+enum class ThemeMode(@StringRes val labelRes: Int) {
+    SYSTEM(R.string.theme_system),
+    LIGHT(R.string.theme_light),
+    DARK(R.string.theme_dark);
 
     companion object {
         fun fromName(name: String?): ThemeMode =
@@ -35,6 +37,10 @@ class AppPreferences(context: Context) {
     var themeMode: ThemeMode
         get() = ThemeMode.fromName(prefs.getString(KEY_THEME, ThemeMode.SYSTEM.name))
         set(value) = prefs.edit().putString(KEY_THEME, value.name).apply()
+
+    var appLanguage: AppLanguage
+        get() = AppLanguage.fromName(prefs.getString(KEY_LANGUAGE, AppLanguage.DEFAULT.name))
+        set(value) = prefs.edit().putString(KEY_LANGUAGE, value.name).apply()
 
     var fontScale: Float
         get() = prefs.getFloat(KEY_FONT_SCALE, 1.0f).coerceIn(0.75f, 1.8f)
@@ -64,7 +70,7 @@ class AppPreferences(context: Context) {
                         add(
                             RecentDocument(
                                 uriString = uriStr,
-                                fileName = obj.optString("name", "Dokument"),
+                                fileName = obj.optString("name", ""),
                                 formatId = obj.optString("format", "txt"),
                                 sizeBytes = obj.optLong("size", -1L),
                                 openedAtMillis = obj.optLong("at", 0L)
@@ -118,6 +124,7 @@ class AppPreferences(context: Context) {
     companion object {
         private const val PREFS_NAME = "paperview_prefs"
         private const val KEY_THEME = "theme_mode"
+        private const val KEY_LANGUAGE = "app_language"
         private const val KEY_FONT_SCALE = "font_scale"
         private const val KEY_WORD_WRAP = "word_wrap"
         private const val KEY_LINE_NUMBERS = "line_numbers"

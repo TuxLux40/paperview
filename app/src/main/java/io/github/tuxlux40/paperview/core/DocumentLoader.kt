@@ -9,9 +9,13 @@ import java.nio.ByteBuffer
 import java.nio.charset.Charset
 import java.nio.charset.CodingErrorAction
 
+enum class LoadFailure { UNREADABLE, ACCESS_DENIED, OPEN_FAILED }
+
 sealed class LoadResult {
     data class Success(val document: LoadedDocument) : LoadResult()
-    data class Failure(val title: String, val message: String) : LoadResult()
+
+    /** Reason why the document could not be loaded. */
+    data class Failure(val reason: LoadFailure) : LoadResult()
 }
 
 object DocumentLoader {
@@ -27,10 +31,7 @@ object DocumentLoader {
                 ?: runCatching { resolver.getType(uri) }.getOrNull()
 
             val stream = resolver.openInputStream(uri)
-                ?: return LoadResult.Failure(
-                    title = "Datei nicht lesbar",
-                    message = "Für diesen Pfad konnte kein Lesestream geöffnet werden."
-                )
+                ?: return LoadResult.Failure(LoadFailure.UNREADABLE)
 
             val (bytes, truncated) = stream.use { readBounded(it, MAX_BYTES) }
             val (decoded, charsetName) = decodeSmart(bytes)
@@ -38,7 +39,7 @@ object DocumentLoader {
             val resolvedName = displayName
                 ?.takeIf { it.isNotBlank() }
                 ?: uri.lastPathSegment?.substringAfterLast('/')
-                ?: "Dokument"
+                ?: ""
 
             val renderer = FormatDetector.detect(
                 fileName = resolvedName,
@@ -63,15 +64,9 @@ object DocumentLoader {
                 )
             )
         } catch (se: SecurityException) {
-            LoadResult.Failure(
-                title = "Zugriff verweigert",
-                message = "Die Leseberechtigung für diese Datei ist abgelaufen. Bitte öffne sie erneut über den Dateiauswahldialog."
-            )
+            LoadResult.Failure(LoadFailure.ACCESS_DENIED)
         } catch (e: Exception) {
-            LoadResult.Failure(
-                title = "Fehler beim Öffnen",
-                message = e.localizedMessage ?: "Unbekannter Lesefehler."
-            )
+            LoadResult.Failure(LoadFailure.OPEN_FAILED)
         }
     }
 
@@ -79,7 +74,7 @@ object DocumentLoader {
         val normalized = text.replace("\r\n", "\n").replace("\r", "\n")
         val renderer = FormatDetector.detect(fileName = title, mimeType = mimeType, sampleContent = normalized)
         val ext = renderer.format.extensions.firstOrNull() ?: "txt"
-        val resolvedName = title?.takeIf { it.isNotBlank() } ?: "Geteilter Text.$ext"
+        val resolvedName = title?.takeIf { it.isNotBlank() } ?: ""
         val lineCount = if (normalized.isEmpty()) 0 else normalized.count { it == '\n' } + 1
         return LoadResult.Success(
             LoadedDocument(

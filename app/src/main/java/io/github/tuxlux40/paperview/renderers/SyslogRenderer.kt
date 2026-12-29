@@ -1,5 +1,9 @@
 package io.github.tuxlux40.paperview.renderers
 
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import io.github.tuxlux40.paperview.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -86,7 +90,7 @@ class SyslogRenderer : DocumentRenderer {
         val loaded = entries
         if (loaded == null) {
             Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Protokoll wird gelesen…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.log_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             return
         }
@@ -115,7 +119,8 @@ private fun SyslogView(
     val severityCounts = remember(entries) { SyslogFilter.severityCounts(entries.filterNot { it.isMeta }) }
     val tagCounts = remember(entries) { SyslogFilter.tagCounts(entries) }
     val totalEntries = remember(entries) { entries.count { !it.isMeta } }
-    val number = remember { NumberFormat.getIntegerInstance(Locale.GERMANY) }
+    val locale = LocalConfiguration.current.locales[0]
+    val number = remember(locale) { NumberFormat.getIntegerInstance(locale) }
 
     LaunchedEffect(visible.size, searchQuery) {
         onMatchCountChanged(if (searchQuery.isBlank()) 0 else visible.count { !it.isMeta })
@@ -128,27 +133,27 @@ private fun SyslogView(
             verticalAlignment = Alignment.CenterVertically
         ) {
             item {
-                ModeChip("Alle ${number.format(totalEntries)}", selectedSeverities.isEmpty()) {
+                ModeChip(stringResource(R.string.log_chip_count, stringResource(R.string.log_chip_all), number.format(totalEntries)), selectedSeverities.isEmpty()) {
                     selectedSeverities = emptySet()
                 }
             }
             item {
-                ModeChip("Fehler ${number.format(severityCounts[LogSeverity.ERROR] ?: 0)}", LogSeverity.ERROR in selectedSeverities) {
+                ModeChip(stringResource(R.string.log_chip_count, stringResource(R.string.severity_error), number.format(severityCounts[LogSeverity.ERROR] ?: 0)), LogSeverity.ERROR in selectedSeverities) {
                     selectedSeverities = toggle(selectedSeverities, LogSeverity.ERROR)
                 }
             }
             item {
-                ModeChip("Warnung ${number.format(severityCounts[LogSeverity.WARN] ?: 0)}", LogSeverity.WARN in selectedSeverities) {
+                ModeChip(stringResource(R.string.log_chip_count, stringResource(R.string.severity_warn), number.format(severityCounts[LogSeverity.WARN] ?: 0)), LogSeverity.WARN in selectedSeverities) {
                     selectedSeverities = toggle(selectedSeverities, LogSeverity.WARN)
                 }
             }
             item {
-                ModeChip("Info ${number.format(severityCounts[LogSeverity.INFO] ?: 0)}", LogSeverity.INFO in selectedSeverities) {
+                ModeChip(stringResource(R.string.log_chip_count, stringResource(R.string.severity_info), number.format(severityCounts[LogSeverity.INFO] ?: 0)), LogSeverity.INFO in selectedSeverities) {
                     selectedSeverities = toggle(selectedSeverities, LogSeverity.INFO)
                 }
             }
             item {
-                ModeChip("Debug ${number.format(severityCounts[LogSeverity.DEBUG] ?: 0)}", LogSeverity.DEBUG in selectedSeverities) {
+                ModeChip(stringResource(R.string.log_chip_count, stringResource(R.string.severity_debug), number.format(severityCounts[LogSeverity.DEBUG] ?: 0)), LogSeverity.DEBUG in selectedSeverities) {
                     selectedSeverities = toggle(selectedSeverities, LogSeverity.DEBUG)
                 }
             }
@@ -162,7 +167,7 @@ private fun SyslogView(
             ) {
                 item {
                     Text(
-                        text = "Dienste",
+                        text = stringResource(R.string.log_services),
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -179,7 +184,7 @@ private fun SyslogView(
 
         FilterField(
             value = filter,
-            placeholder = "Protokollzeilen filtern…",
+            placeholder = stringResource(R.string.log_filter_placeholder),
             counter = "${number.format(visible.count { !it.isMeta })} / ${number.format(totalEntries)}",
             onValueChange = { filter = it }
         )
@@ -191,8 +196,8 @@ private fun SyslogView(
                 .padding(horizontal = 12.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            ModeChip(if (compact) "Kompakt" else "Voll", compact) { compact = !compact }
-            ModeChip(if (newestFirst) "Neueste zuerst" else "Älteste zuerst", newestFirst) { newestFirst = !newestFirst }
+            ModeChip(if (compact) stringResource(R.string.log_compact) else stringResource(R.string.log_full), compact) { compact = !compact }
+            ModeChip(if (newestFirst) stringResource(R.string.log_newest_first) else stringResource(R.string.log_oldest_first), newestFirst) { newestFirst = !newestFirst }
         }
 
         val gutterDigits = remember(entries.size) {
@@ -230,13 +235,16 @@ private fun accentBarColor(severity: LogSeverity, isDark: Boolean): Color = when
     LogSeverity.OTHER -> if (isDark) Color(0xFF334155) else Color(0xFFCBD5E1)
 }
 
-private fun severityBadge(severity: LogSeverity): String = when (severity) {
-    LogSeverity.ERROR -> "FEHLER"
-    LogSeverity.WARN -> "WARN"
-    LogSeverity.INFO -> "INFO"
-    LogSeverity.DEBUG -> "DEBUG"
-    LogSeverity.OTHER -> "LOG"
-}
+@Composable
+private fun severityBadge(severity: LogSeverity): String = stringResource(
+    when (severity) {
+        LogSeverity.ERROR -> R.string.severity_badge_error
+        LogSeverity.WARN -> R.string.severity_badge_warn
+        LogSeverity.INFO -> R.string.severity_badge_info
+        LogSeverity.DEBUG -> R.string.severity_badge_debug
+        LogSeverity.OTHER -> R.string.severity_badge_other
+    }
+)
 
 private val tagPaletteDark = listOf(
     Color(0xFF60A5FA), // Kobalt

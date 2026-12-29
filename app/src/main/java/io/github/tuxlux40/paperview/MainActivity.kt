@@ -1,5 +1,6 @@
 package io.github.tuxlux40.paperview
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -23,16 +24,26 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import android.content.res.Configuration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
+import io.github.tuxlux40.paperview.core.AppLanguage
+import io.github.tuxlux40.paperview.core.AppLocale
 import io.github.tuxlux40.paperview.core.AppPreferences
+import io.github.tuxlux40.paperview.core.LoadFailure
 import io.github.tuxlux40.paperview.core.DocumentLoader
 import io.github.tuxlux40.paperview.core.LoadResult
 import io.github.tuxlux40.paperview.core.LoadedDocument
@@ -51,11 +62,12 @@ class MainActivity : ComponentActivity() {
     private lateinit var prefs: AppPreferences
 
     private var themeMode by mutableStateOf(ThemeMode.SYSTEM)
+    private var appLanguage by mutableStateOf(AppLanguage.DEFAULT)
     private var recentDocs by mutableStateOf<List<RecentDocument>>(emptyList())
     private var activeDocument by mutableStateOf<LoadedDocument?>(null)
     private var viewerState by mutableStateOf(ViewerState())
     private var isLoading by mutableStateOf(false)
-    private var errorDialog by mutableStateOf<Pair<String, String>?>(null)
+    private var errorDialog by mutableStateOf<LoadResult.Failure?>(null)
 
     private val openDocumentLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -66,16 +78,41 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun attachBaseContext(newBase: Context) {
+        // Remember the device locale before overriding it, so the System option can restore it.
+        AppLocale.captureSystemLocale(newBase)
+        val language = AppPreferences(newBase).appLanguage
+        super.attachBaseContext(AppLocale.wrap(newBase, language))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = AppPreferences(this)
         themeMode = prefs.themeMode
+        appLanguage = prefs.appLanguage
         recentDocs = prefs.getRecentDocuments()
         viewerState = defaultViewerState()
 
         handleIncomingIntent(intent)
 
         setContent {
+            // Localized context and configuration make stringResource() follow the in-app
+            // language immediately, without recreating the activity or losing the open document.
+            val localizedContext = remember(appLanguage) { AppLocale.wrap(this, appLanguage) }
+            val localizedConfiguration = remember(localizedContext) {
+                Configuration(localizedContext.resources.configuration)
+            }
+            CompositionLocalProvider(
+                LocalContext provides localizedContext,
+                LocalConfiguration provides localizedConfiguration
+            ) {
+            PaperViewRoot()
+            }
+        }
+    }
+
+    @Composable
+    private fun PaperViewRoot() {
             val systemDark = isSystemInDarkTheme()
             val isDark = when (themeMode) {
                 ThemeMode.SYSTEM -> systemDark
@@ -108,7 +145,7 @@ class MainActivity : ComponentActivity() {
                                     CircularProgressIndicator(color = PvPrimary)
                                     Spacer(Modifier.height(12.dp))
                                     Text(
-                                        text = "Dokument wird geladen…",
+                                        text = stringResource(R.string.loading_document),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -129,6 +166,11 @@ class MainActivity : ComponentActivity() {
                                     themeMode = it
                                     prefs.themeMode = it
                                 },
+                                appLanguage = appLanguage,
+                                onLanguageChange = { language ->
+                                    prefs.appLanguage = language
+                                    appLanguage = language
+                                },
                                 onWordWrapChange = { prefs.wordWrap = it },
                                 onLineNumbersChange = { prefs.showLineNumbers = it },
                                 onMonoFontChange = { prefs.useMonospaceForText = it }
@@ -138,6 +180,11 @@ class MainActivity : ComponentActivity() {
                         else -> {
                             HomeScreen(
                                 isDark = isDark,
+                                appLanguage = appLanguage,
+                                onLanguageChange = { language ->
+                                    prefs.appLanguage = language
+                                    appLanguage = language
+                                },
                                 recentDocs = recentDocs,
                                 onToggleTheme = {
                                     val next = if (isDark) ThemeMode.LIGHT else ThemeMode.DARK
@@ -163,15 +210,18 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    errorDialog?.let { (title, message) ->
+                    errorDialog?.let { failure ->
                         AlertDialog(
                             onDismissRequest = { errorDialog = null },
                             containerColor = MaterialTheme.colorScheme.surface,
-                            title = { Text(title, fontWeight = FontWeight.ExtraBold) },
-                            text = { Text(message, modifier = Modifier.padding(top = 4.dp)) },
+                            title = { Text(stringResource(failure.titleRes()), fontWeight = FontWeight.ExtraBold) },
+                            text = {
+                                val message = stringResource(failure.messageRes())
+                                Text(message, modifier = Modifier.padding(top = 4.dp))
+                            },
                             confirmButton = {
                                 TextButton(onClick = { errorDialog = null }) {
-                                    Text("Schließen", color = PvPrimary, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.close), color = PvPrimary, fontWeight = FontWeight.Bold)
                                 }
                             }
                         )
@@ -179,7 +229,6 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -229,7 +278,7 @@ class MainActivity : ComponentActivity() {
                     recentDocs = prefs.getRecentDocuments()
                 }
                 is LoadResult.Failure -> {
-                    errorDialog = result.title to result.message
+                    errorDialog = result
                 }
             }
         }
@@ -257,4 +306,16 @@ class MainActivity : ComponentActivity() {
             @Suppress("DEPRECATION")
             intent.getParcelableExtra(name)
         }
+}
+
+private fun LoadResult.Failure.titleRes(): Int = when (reason) {
+    LoadFailure.UNREADABLE -> R.string.error_unreadable_title
+    LoadFailure.ACCESS_DENIED -> R.string.error_access_denied_title
+    LoadFailure.OPEN_FAILED -> R.string.error_open_failed_title
+}
+
+private fun LoadResult.Failure.messageRes(): Int = when (reason) {
+    LoadFailure.UNREADABLE -> R.string.error_unreadable_message
+    LoadFailure.ACCESS_DENIED -> R.string.error_access_denied_message
+    LoadFailure.OPEN_FAILED -> R.string.error_unknown_read
 }

@@ -1,6 +1,9 @@
 package io.github.tuxlux40.paperview.renderers
 
 import androidx.compose.runtime.Composable
+import io.github.tuxlux40.paperview.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import io.github.tuxlux40.paperview.core.DocumentFormat
@@ -39,8 +42,15 @@ class MarkdownRenderer : DocumentRenderer {
                 modifier = modifier
             )
         } else {
-            val html = remember(document.rawText, isDark) {
-                MarkdownParser.toStyledHtml(document.rawText, isDark)
+            val imageFallback = stringResource(R.string.markdown_image_fallback)
+            val htmlLang = LocalConfiguration.current.locales[0].language
+            val html = remember(document.rawText, isDark, imageFallback, htmlLang) {
+                MarkdownParser.toStyledHtml(
+                markdown = document.rawText,
+                isDark = isDark,
+                imageFallback = imageFallback,
+                htmlLang = htmlLang
+            )
             }
             val textZoom = (100 * state.fontScale).toInt().coerceIn(70, 200)
             SandboxedWebView(

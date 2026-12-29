@@ -31,6 +31,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import io.github.tuxlux40.paperview.R
+import io.github.tuxlux40.paperview.core.AppLanguage
+import io.github.tuxlux40.paperview.ui.components.LanguageDialog
+import io.github.tuxlux40.paperview.ui.components.LanguagePill
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
@@ -64,6 +69,8 @@ import io.github.tuxlux40.paperview.ui.theme.PvPrimary
 fun HomeScreen(
     isDark: Boolean,
     recentDocs: List<RecentDocument>,
+    appLanguage: AppLanguage,
+    onLanguageChange: (AppLanguage) -> Unit,
     onToggleTheme: () -> Unit,
     onPickFile: () -> Unit,
     onOpenRecent: (RecentDocument) -> Unit,
@@ -73,6 +80,7 @@ fun HomeScreen(
 ) {
     val formats = RendererRegistry.displayOrderedFormats()
     val hairline = MaterialTheme.colorScheme.outline
+    var showLanguageDialog by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = modifier
@@ -100,13 +108,13 @@ fun HomeScreen(
                         PaperLogo(size = 32.dp, isDark = isDark)
                         Column {
                             Text(
-                                text = "PaperView",
+                                text = stringResource(R.string.app_name),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = MaterialTheme.colorScheme.onBackground
                             )
                             Text(
-                                text = "OFFLINE-DOKUMENTBETRACHTER",
+                                text = stringResource(R.string.home_tagline),
                                 fontSize = 9.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 1.2.sp,
@@ -115,6 +123,14 @@ fun HomeScreen(
                         }
                     }
 
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                    LanguagePill(
+                        language = appLanguage,
+                        onClick = { showLanguageDialog = true }
+                    )
                     Box(
                         modifier = Modifier
                             .size(38.dp)
@@ -126,10 +142,11 @@ fun HomeScreen(
                     ) {
                         Icon(
                             imageVector = if (isDark) PaperIcons.Sun else PaperIcons.Moon,
-                            contentDescription = "Erscheinungsbild umschalten",
+                            contentDescription = stringResource(R.string.toggle_theme),
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(18.dp)
                         )
+                    }
                     }
                 }
                 HorizontalDivider(thickness = 1.dp, color = hairline)
@@ -149,11 +166,11 @@ fun HomeScreen(
         item(key = "recents") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionLabel(
-                    text = "Zuletzt geöffnet",
+                    text = stringResource(R.string.recently_opened),
                     trailing = if (recentDocs.isNotEmpty()) {
                         {
                             Text(
-                                text = "Leeren",
+                                text = stringResource(R.string.clear),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -176,7 +193,7 @@ fun HomeScreen(
         // Supported formats as a compact two-column grid
         item(key = "formats") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionLabel(text = "Unterstützte Formate", count = formats.size)
+                SectionLabel(text = stringResource(R.string.supported_formats), count = formats.size)
                 FormatGrid(formats = formats, onClick = onPickFile)
             }
         }
@@ -187,7 +204,7 @@ fun HomeScreen(
 
         item(key = "footer") {
             Text(
-                text = "PaperView ${BuildConfig.VERSION_NAME} · 100 % offline · Keine Berechtigungen",
+                text = stringResource(R.string.footer_info, BuildConfig.VERSION_NAME),
                 style = MaterialTheme.typography.bodyMedium,
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
@@ -197,6 +214,17 @@ fun HomeScreen(
                 textAlign = TextAlign.Center
             )
         }
+    }
+
+    if (showLanguageDialog) {
+        LanguageDialog(
+            current = appLanguage,
+            onSelect = { language ->
+                onLanguageChange(language)
+                showLanguageDialog = false
+            },
+            onDismiss = { showLanguageDialog = false }
+        )
     }
 }
 
@@ -282,7 +310,7 @@ private fun OpenDocumentCard(
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Dokument öffnen",
+                    text = stringResource(R.string.open_document),
                     fontSize = 21.sp,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = (-0.3).sp,
@@ -290,7 +318,7 @@ private fun OpenDocumentCard(
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "Wähle eine Datei aus dem Speicher oder tippe sie im Dateimanager an.",
+                    text = stringResource(R.string.open_document_hint),
                     fontSize = 12.5.sp,
                     lineHeight = 17.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -318,7 +346,7 @@ private fun OpenDocumentCard(
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = "Datei auswählen",
+                text = stringResource(R.string.choose_file),
                 color = Color.White,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold
@@ -337,7 +365,7 @@ private fun OpenDocumentCard(
             }
             Spacer(Modifier.weight(1f))
             Text(
-                text = "100 % offline",
+                text = stringResource(R.string.offline_badge),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -375,7 +403,7 @@ private fun RecentFilesList(
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
-                    text = "Noch keine Dateien geöffnet",
+                    text = stringResource(R.string.no_recent_files),
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -401,7 +429,7 @@ private fun RecentFilesList(
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = item.fileName,
+                            text = item.fileName.ifBlankOrLegacyDocument { stringResource(R.string.untitled_document) },
                             style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -424,7 +452,7 @@ private fun RecentFilesList(
                     ) {
                         Icon(
                             imageVector = PaperIcons.Close,
-                            contentDescription = "Entfernen",
+                            contentDescription = stringResource(R.string.remove),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                             modifier = Modifier.size(14.dp)
                         )
@@ -485,14 +513,14 @@ private fun FormatTile(
         }
         Spacer(Modifier.height(10.dp))
         Text(
-            text = format.displayName,
+            text = stringResource(format.displayNameRes),
             style = MaterialTheme.typography.titleMedium,
             fontSize = 14.sp,
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            text = format.description,
+            text = stringResource(format.descriptionRes),
             style = MaterialTheme.typography.bodyMedium,
             fontSize = 11.5.sp,
             lineHeight = 15.sp,
@@ -538,14 +566,14 @@ private fun DefaultHandlerHintCard(isDark: Boolean) {
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Als Standard einstellen",
+                text = stringResource(R.string.default_app_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontSize = 13.5.sp,
                 color = MaterialTheme.colorScheme.onBackground
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = "Tippe hier, um zu sehen, wie PaperView zur Standard-App für Textdateien wird.",
+                text = stringResource(R.string.default_app_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -557,24 +585,23 @@ private fun DefaultHandlerHintCard(isDark: Boolean) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
             containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text("Als Standard einstellen", fontWeight = FontWeight.ExtraBold) },
+            title = { Text(stringResource(R.string.default_app_title), fontWeight = FontWeight.ExtraBold) },
             text = {
                 Column {
                     Text(
-                        text = "Android erlaubt Apps nicht, sich selbst als Standard festzulegen. " +
-                            "In den App-Einstellungen von PaperView findest du unter „Als Standard öffnen“ die unterstützten Links.",
+                        text = stringResource(R.string.default_app_explanation),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        text = "Tipp: Tippe im Dateimanager auf eine .txt-, .md-, .html-, .json- oder .log-Datei → „Öffnen mit“ → PaperView → „Immer“.",
+                        text = stringResource(R.string.default_app_tip),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold
                     )
                     if (openFailed) {
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            text = "Die App-Einstellungen konnten nicht geöffnet werden. Öffne sie manuell: Einstellungen → Apps → PaperView.",
+                            text = stringResource(R.string.default_app_open_failed),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -590,14 +617,21 @@ private fun DefaultHandlerHintCard(isDark: Boolean) {
                         showDialog = false
                     }
                 }) {
-                    Text("App-Einstellungen öffnen", color = PvPrimary, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.open_app_settings), color = PvPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDialog = false }) {
-                    Text("Schließen", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.close), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
     }
 }
+
+/** Shows [fallback] for blank names and for the legacy German placeholder stored by v0.4.0. */
+@Composable
+private inline fun String.ifBlankOrLegacyDocument(fallback: () -> String): String =
+    if (isBlank() || this == LEGACY_UNTITLED) fallback() else this
+
+private const val LEGACY_UNTITLED = "Dokument"

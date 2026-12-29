@@ -23,6 +23,13 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import io.github.tuxlux40.paperview.R
+import io.github.tuxlux40.paperview.core.AppLanguage
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,7 +54,9 @@ fun ViewerOptionsSheet(
     onWordWrapChange: (Boolean) -> Unit,
     onLineNumbersChange: (Boolean) -> Unit,
     onMonoFontChange: (Boolean) -> Unit,
-    onJsToggleRequest: () -> Unit
+    onJsToggleRequest: () -> Unit,
+    appLanguage: AppLanguage,
+    onLanguageChange: (AppLanguage) -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val isRawActive = !format.capabilities.supportsRawToggle || state.showRaw || format.id == "json" || format.id == "syslog"
@@ -66,7 +75,7 @@ fun ViewerOptionsSheet(
                 .padding(bottom = 28.dp)
         ) {
             Text(
-                text = "DARSTELLUNG",
+                text = stringResource(R.string.options_display),
                 style = MaterialTheme.typography.labelSmall,
                 color = PvPrimary
             )
@@ -83,7 +92,7 @@ fun ViewerOptionsSheet(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Schriftgröße",
+                    text = stringResource(R.string.font_size),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -93,7 +102,7 @@ fun ViewerOptionsSheet(
                 ) {
                     StepButton(
                         icon = PaperIcons.Minus,
-                        contentDescription = "Kleiner",
+                        contentDescription = stringResource(R.string.smaller),
                         onClick = { onFontScaleChange((state.fontScale - 0.1f).coerceAtLeast(0.75f)) }
                     )
                     Text(
@@ -107,7 +116,7 @@ fun ViewerOptionsSheet(
                     )
                     StepButton(
                         icon = PaperIcons.Plus,
-                        contentDescription = "Größer",
+                        contentDescription = stringResource(R.string.larger),
                         onClick = { onFontScaleChange((state.fontScale + 0.1f).coerceAtMost(1.8f)) }
                     )
                 }
@@ -117,7 +126,7 @@ fun ViewerOptionsSheet(
 
             // Theme selector pills
             Text(
-                text = "Erscheinungsbild",
+                text = stringResource(R.string.appearance),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
@@ -142,7 +151,7 @@ fun ViewerOptionsSheet(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = mode.label,
+                            text = stringResource(mode.labelRes),
                             fontSize = 13.sp,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
@@ -154,7 +163,7 @@ fun ViewerOptionsSheet(
             if (isRawActive && (format.capabilities.supportsWrapToggle || format.capabilities.supportsLineNumbers || format.capabilities.supportsFontFamilyToggle)) {
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    text = "TEXTANSICHT",
+                    text = stringResource(R.string.options_text_view),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -162,24 +171,24 @@ fun ViewerOptionsSheet(
 
                 if (format.capabilities.supportsWrapToggle) {
                     OptionSwitchRow(
-                        title = "Zeilenumbruch",
-                        subtitle = "Lange Zeilen am Bildschirmrand umbrechen",
+                        title = stringResource(R.string.word_wrap),
+                        subtitle = stringResource(R.string.word_wrap_hint),
                         checked = state.wordWrap,
                         onCheckedChange = onWordWrapChange
                     )
                 }
                 if (format.capabilities.supportsLineNumbers) {
                     OptionSwitchRow(
-                        title = "Zeilennummern",
-                        subtitle = "Schmale Nummernspalte links einblenden",
+                        title = stringResource(R.string.line_numbers),
+                        subtitle = stringResource(R.string.line_numbers_hint),
                         checked = state.showLineNumbers,
                         onCheckedChange = onLineNumbersChange
                     )
                 }
                 if (format.capabilities.supportsFontFamilyToggle) {
                     OptionSwitchRow(
-                        title = "Festbreitenschrift",
-                        subtitle = "Feste Zeichenbreite für Code und Tabellen",
+                        title = stringResource(R.string.monospace_font),
+                        subtitle = stringResource(R.string.monospace_font_hint),
                         checked = state.useMonospace,
                         onCheckedChange = onMonoFontChange
                     )
@@ -189,17 +198,54 @@ fun ViewerOptionsSheet(
             if (format.capabilities.supportsJsToggle && !state.showRaw) {
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    text = "SICHERHEIT",
+                    text = stringResource(R.string.options_security),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(8.dp))
                 OptionSwitchRow(
-                    title = "JavaScript erlauben",
-                    subtitle = "Nur lokal; Netzwerk bleibt immer blockiert",
+                    title = stringResource(R.string.allow_javascript),
+                    subtitle = stringResource(R.string.allow_javascript_hint),
                     checked = state.jsEnabled,
                     onCheckedChange = { onJsToggleRequest() }
                 )
+            }
+
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.language),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                AppLanguage.entries.forEach { language ->
+                    val selected = language == appLanguage
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (selected) PvPrimary else Color.Transparent)
+                            .clickable { onLanguageChange(language) }
+                            .padding(vertical = 9.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(language.labelRes),
+                            fontSize = 13.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1
+                        )
+                    }
+                }
             }
         }
     }

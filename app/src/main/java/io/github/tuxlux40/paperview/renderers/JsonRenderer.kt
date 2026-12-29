@@ -1,5 +1,8 @@
 package io.github.tuxlux40.paperview.renderers
 
+import androidx.compose.ui.res.stringResource
+import io.github.tuxlux40.paperview.R
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -53,6 +56,8 @@ import io.github.tuxlux40.paperview.core.LoadedDocument
 import io.github.tuxlux40.paperview.core.SearchUtils
 import io.github.tuxlux40.paperview.core.ViewerState
 import io.github.tuxlux40.paperview.renderers.json.JsonParseResult
+import io.github.tuxlux40.paperview.renderers.json.JsonErrorKind
+import io.github.tuxlux40.paperview.renderers.json.JsonParseError
 import io.github.tuxlux40.paperview.renderers.json.JsonParser
 import io.github.tuxlux40.paperview.renderers.json.JsonRow
 import io.github.tuxlux40.paperview.renderers.json.JsonTree
@@ -101,7 +106,7 @@ class JsonRenderer : DocumentRenderer {
         val current = parsed
         if (current == null) {
             Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("JSON wird gelesen…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.json_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             return
         }
@@ -110,7 +115,12 @@ class JsonRenderer : DocumentRenderer {
             is JsonParseResult.Err -> {
                 Column(modifier.fillMaxSize()) {
                     ParseErrorBanner(
-                        text = "JSON-Fehler in Zeile ${result.error.line}, Spalte ${result.error.column}: ${result.error.message}"
+                        text = stringResource(
+                            R.string.json_error_banner,
+                            result.error.line,
+                            result.error.column,
+                            jsonErrorText(result.error)
+                        )
                     )
                     RawSourceView(
                         document = document,
@@ -189,20 +199,20 @@ private fun JsonDocumentView(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ModeChip("Baum", mode == JsonMode.TREE) { mode = JsonMode.TREE }
-            ModeChip("Formatiert", mode == JsonMode.PRETTY) { mode = JsonMode.PRETTY }
+            ModeChip(stringResource(R.string.json_mode_tree), mode == JsonMode.TREE) { mode = JsonMode.TREE }
+            ModeChip(stringResource(R.string.json_mode_formatted), mode == JsonMode.PRETTY) { mode = JsonMode.PRETTY }
             if (mode == JsonMode.TREE) {
-                ModeChip("Alle öffnen", false) { expanded = JsonTree.containerIds(root) }
-                ModeChip("Alle schließen", false) { expanded = emptySet() }
+                ModeChip(stringResource(R.string.json_expand_all), false) { expanded = JsonTree.containerIds(root) }
+                ModeChip(stringResource(R.string.json_collapse_all), false) { expanded = emptySet() }
             }
-            ModeChip("Kopieren", false) {
+            ModeChip(stringResource(R.string.copy), false) {
                 copyText(context, "JSON", pretty)
             }
         }
         FilterField(
             value = filter,
-            placeholder = "Schlüssel oder Wert filtern…",
-            counter = if (query.isEmpty()) null else "$matchCount Treffer",
+            placeholder = stringResource(R.string.json_filter_placeholder),
+            counter = if (query.isEmpty()) null else stringResource(R.string.json_matches, matchCount),
             onValueChange = { filter = it }
         )
 
@@ -457,4 +467,29 @@ internal fun FilterField(
 internal fun copyText(context: Context, label: String, text: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+}
+
+@Composable
+private fun jsonErrorText(error: JsonParseError): String = when (error.kind) {
+    JsonErrorKind.EMPTY_DOCUMENT -> stringResource(R.string.json_err_empty)
+    JsonErrorKind.TRAILING_CHARACTERS -> stringResource(R.string.json_err_trailing)
+    JsonErrorKind.NESTING_TOO_DEEP -> stringResource(R.string.json_err_depth)
+    JsonErrorKind.UNEXPECTED_END -> stringResource(R.string.json_err_unexpected_end)
+    JsonErrorKind.UNEXPECTED_CHARACTER -> stringResource(R.string.json_err_unexpected_char, error.detail.orEmpty())
+    JsonErrorKind.KEY_MUST_BE_STRING -> stringResource(R.string.json_err_key_string)
+    JsonErrorKind.COLON_EXPECTED -> stringResource(R.string.json_err_colon)
+    JsonErrorKind.TRAILING_COMMA -> stringResource(R.string.json_err_trailing_comma)
+    JsonErrorKind.COMMA_OR_BRACE_EXPECTED -> stringResource(R.string.json_err_comma_or_brace)
+    JsonErrorKind.COMMA_OR_BRACKET_EXPECTED -> stringResource(R.string.json_err_comma_or_bracket)
+    JsonErrorKind.INCOMPLETE_ESCAPE -> stringResource(R.string.json_err_escape_incomplete)
+    JsonErrorKind.INCOMPLETE_UNICODE_ESCAPE -> stringResource(R.string.json_err_unicode_incomplete)
+    JsonErrorKind.INVALID_UNICODE_ESCAPE -> stringResource(R.string.json_err_unicode_invalid)
+    JsonErrorKind.INVALID_ESCAPE -> stringResource(R.string.json_err_escape_invalid)
+    JsonErrorKind.CONTROL_CHARACTER -> stringResource(R.string.json_err_control_char)
+    JsonErrorKind.UNCLOSED_STRING -> stringResource(R.string.json_err_unterminated_string)
+    JsonErrorKind.INCOMPLETE_NUMBER -> stringResource(R.string.json_err_number_incomplete)
+    JsonErrorKind.INVALID_NUMBER -> stringResource(R.string.json_err_number_invalid)
+    JsonErrorKind.DIGIT_AFTER_DECIMAL_EXPECTED -> stringResource(R.string.json_err_fraction_digit)
+    JsonErrorKind.EXPONENT_EXPECTED -> stringResource(R.string.json_err_exponent)
+    JsonErrorKind.INVALID_LITERAL -> stringResource(R.string.json_err_literal)
 }
