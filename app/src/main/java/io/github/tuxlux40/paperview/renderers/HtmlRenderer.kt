@@ -25,9 +25,8 @@ import io.github.tuxlux40.paperview.core.DocumentFormat
 import io.github.tuxlux40.paperview.core.DocumentRenderer
 import io.github.tuxlux40.paperview.core.LoadedDocument
 import io.github.tuxlux40.paperview.core.ViewerState
-import io.github.tuxlux40.paperview.ui.theme.PaperAccent
-import io.github.tuxlux40.paperview.ui.theme.PaperBlue
-import io.github.tuxlux40.paperview.ui.theme.PaperPink
+import io.github.tuxlux40.paperview.ui.theme.PvEmerald
+import io.github.tuxlux40.paperview.ui.theme.PvAmber
 
 class HtmlRenderer : DocumentRenderer {
     override val format: DocumentFormat = DocumentFormat.Html
@@ -69,8 +68,8 @@ class HtmlRenderer : DocumentRenderer {
 
         Column(modifier = modifier.fillMaxSize()) {
             if (hasScriptTag || state.jsEnabled) {
-                val pillBg = if (state.jsEnabled) PaperPink.copy(alpha = 0.14f) else PaperBlue.copy(alpha = 0.12f)
-                val pillColor = if (state.jsEnabled) PaperPink else PaperBlue
+                val pillBg = if (state.jsEnabled) PvAmber.copy(alpha = 0.14f) else PvEmerald.copy(alpha = 0.12f)
+                val pillColor = if (state.jsEnabled) PvAmber else PvEmerald
                 val label = if (state.jsEnabled) {
                     "JavaScript aktiv · Netzwerk weiter blockiert"
                 } else {
@@ -96,7 +95,7 @@ class HtmlRenderer : DocumentRenderer {
                     )
                     Text(
                         text = if (state.jsEnabled) "Sperren" else "Erlauben",
-                        color = if (state.jsEnabled) PaperPink else PaperAccent,
+                        color = if (state.jsEnabled) PvAmber else PvAmber,
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.ExtraBold,
                         modifier = Modifier
@@ -125,15 +124,15 @@ class HtmlRenderer : DocumentRenderer {
         val lower = raw.lowercase()
         val hasExplicitColors = lower.contains("prefers-color-scheme") || lower.contains("background")
         val fallbackStyle = if (!hasExplicitColors) {
-            val bg = if (isDark) "#000000" else "#FAFAFA"
-            val fg = if (isDark) "#EEEEEE" else "#1A1A1A"
-            val border = if (isDark) "#262626" else "#E5E7EB"
-            val codeBg = if (isDark) "#121212" else "#F3F4F6"
+            val bg = if (isDark) "#000000" else "#F7F8FA"
+            val fg = if (isDark) "#E6EAF2" else "#1A1A1A"
+            val border = if (isDark) "#232936" else "#E5E9F0"
+            val codeBg = if (isDark) "#111318" else "#EEF1F6"
             val scheme = if (isDark) "dark" else "light"
             "<style data-paperview>" +
                 ":root { color-scheme: $scheme; } " +
                 "html, body { background:$bg; color:$fg; font-family:-apple-system,Roboto,sans-serif; line-height:1.6; padding:14px; margin:0 auto; max-width:820px; word-wrap:break-word; } " +
-                "a { color:#F43F5E; } " +
+                "a { color:#2563EB; } " +
                 "pre, code { background:$codeBg; border-radius:8px; } pre { padding:12px; overflow-x:auto; } " +
                 "table { border-collapse:collapse; width:100%; overflow-x:auto; display:block; } " +
                 "th, td { border:1px solid $border; padding:6px 10px; }" +

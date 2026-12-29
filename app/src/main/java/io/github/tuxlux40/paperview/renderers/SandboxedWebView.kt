@@ -41,7 +41,7 @@ fun SandboxedWebView(
 ) {
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var lastLoadedSignature by remember { mutableStateOf<Int?>(null) }
-    val bgColor = if (isDark) Color.Black.toArgb() else Color(0xFFFAFAFA).toArgb()
+    val bgColor = if (isDark) Color.Black.toArgb() else Color(0xFFF7F8FA).toArgb()
 
     AndroidView(
         modifier = modifier,

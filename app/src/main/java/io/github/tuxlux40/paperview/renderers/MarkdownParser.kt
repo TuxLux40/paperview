@@ -225,15 +225,15 @@ object MarkdownParser {
             .replace("\"", "&quot;")
 
     private fun buildCss(isDark: Boolean): String {
-        val bg = if (isDark) "#000000" else "#FAFAFA"
-        val fg = if (isDark) "#EEEEEE" else "#1A1A1A"
+        val bg = if (isDark) "#000000" else "#F7F8FA"
+        val fg = if (isDark) "#E6EAF2" else "#1A1A1A"
         val muted = if (isDark) "#9CA3AF" else "#64748B"
-        val card = if (isDark) "#121212" else "#FFFFFF"
-        val border = if (isDark) "#262626" else "#E5E7EB"
-        val codeBg = if (isDark) "#141416" else "#F3F4F6"
-        val accent = "#F43F5E"
-        val accentSoft = if (isDark) "rgba(244,63,94,0.16)" else "rgba(244,63,94,0.09)"
-        val teal = "#06D6A0"
+        val card = if (isDark) "#111318" else "#FFFFFF"
+        val border = if (isDark) "#232936" else "#E5E9F0"
+        val codeBg = if (isDark) "#181C24" else "#EEF1F6"
+        val accent = if (isDark) "#60A5FA" else "#2563EB"
+        val accentSoft = if (isDark) "rgba(96,165,250,0.16)" else "rgba(37,99,235,0.09)"
+        val teal = if (isDark) "#34D399" else "#10B981"
 
         return buildString {
             append("* { box-sizing: border-box; } ")

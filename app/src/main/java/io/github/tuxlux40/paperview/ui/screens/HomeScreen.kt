@@ -6,22 +6,23 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,14 +30,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.tuxlux40.paperview.BuildConfig
 import io.github.tuxlux40.paperview.core.DocumentFormat
 import io.github.tuxlux40.paperview.core.RecentDocument
 import io.github.tuxlux40.paperview.core.RendererRegistry
@@ -45,8 +47,10 @@ import io.github.tuxlux40.paperview.ui.components.FormatIconChip
 import io.github.tuxlux40.paperview.ui.components.FormatPillBadge
 import io.github.tuxlux40.paperview.ui.components.PaperIcons
 import io.github.tuxlux40.paperview.ui.components.PaperLogo
-import io.github.tuxlux40.paperview.ui.theme.PaperBlue
-import io.github.tuxlux40.paperview.ui.theme.PaperPink
+import io.github.tuxlux40.paperview.ui.theme.PvEmerald
+import io.github.tuxlux40.paperview.ui.theme.PvEmeraldLight
+import io.github.tuxlux40.paperview.ui.theme.PvPrimary
+
 
 @Composable
 fun HomeScreen(
@@ -60,6 +64,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier
 ) {
     val formats = RendererRegistry.displayOrderedFormats()
+    val hairline = MaterialTheme.colorScheme.outline
 
     LazyColumn(
         modifier = modifier
@@ -67,398 +72,455 @@ fun HomeScreen(
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .navigationBarsPadding(),
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        // Minimal PaperKnife+-style header
-        item(key = "header") {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
+        // Brand bar: mark, wordmark and theme toggle, closed by a hairline
+        item(key = "brand_bar") {
+            Column {
                 Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    PaperLogo(size = 20.dp, isDark = isDark)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = "PaperView",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onBackground
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        PaperLogo(size = 32.dp, isDark = isDark)
+                        Column {
+                            Text(
+                                text = "PaperView",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                            Text(
+                                text = "OFFLINE-DOKUMENTBETRACHTER",
+                                fontSize = 9.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.2.sp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surface)
+                            .border(1.dp, hairline, RoundedCornerShape(12.dp))
+                            .clickable(onClick = onToggleTheme),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = if (isDark) PaperIcons.Sun else PaperIcons.Moon,
+                            contentDescription = "Theme umschalten",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
-
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                        .clickable(onClick = onToggleTheme),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = if (isDark) PaperIcons.Sun else PaperIcons.Moon,
-                        contentDescription = "Theme umschalten",
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                HorizontalDivider(thickness = 1.dp, color = hairline)
             }
         }
 
-        // Signature inverted PaperKnife+ HeroCard
-        item(key = "hero") {
-            HeroOpenCard(
+        // Primary surface: open a document
+        item(key = "open_document") {
+            OpenDocumentCard(
                 isDark = isDark,
-                formatBadges = formats.joinToString(" · ") { it.badge },
+                formats = formats,
                 onClick = onPickFile
             )
         }
 
-        // Compact Recent Activity card
+        // Recent files
         item(key = "recents") {
-            RecentActivityCard(
-                recentDocs = recentDocs,
-                onOpenRecent = onOpenRecent,
-                onRemoveRecent = onRemoveRecent,
-                onClearRecents = onClearRecents
-            )
-        }
-
-        // Formats section label
-        item(key = "formats_label") {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 4.dp, top = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(6.dp)
-                        .clip(CircleShape)
-                        .background(PaperPink)
-                )
-                Text(
-                    text = "FORMATE",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = PaperPink
-                )
-                Text(
-                    text = "${formats.size}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        // Format rows from central RendererRegistry
-        item(key = "formats_list") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                formats.forEach { fmt ->
-                    FormatInfoCard(format = fmt, onClick = onPickFile)
-                }
+                SectionLabel(
+                    text = "Zuletzt geöffnet",
+                    trailing = if (recentDocs.isNotEmpty()) {
+                        {
+                            Text(
+                                text = "Leeren",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable(onClick = onClearRecents)
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    } else null
+                )
+                RecentFilesList(
+                    recentDocs = recentDocs,
+                    onOpenRecent = onOpenRecent,
+                    onRemoveRecent = onRemoveRecent
+                )
             }
         }
 
-        // Compact Default-App & Offline Privacy card
+        // Supported formats as a compact two-column grid
+        item(key = "formats") {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionLabel(text = "Unterstützte Formate", count = formats.size)
+                FormatGrid(formats = formats, onClick = onPickFile)
+            }
+        }
+
         item(key = "default_hint") {
-            DefaultHandlerHintCard()
+            DefaultHandlerHintCard(isDark = isDark)
         }
 
         item(key = "footer") {
             Text(
-                text = "PaperView 0.2.0 · 100 % offline · Keine Berechtigungen",
+                text = "PaperView ${BuildConfig.VERSION_NAME} · 100 % offline · Keine Berechtigungen",
                 style = MaterialTheme.typography.bodyMedium,
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 4.dp, bottom = 12.dp),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    .padding(top = 2.dp, bottom = 12.dp),
+                textAlign = TextAlign.Center
             )
         }
     }
 }
 
 @Composable
-private fun HeroOpenCard(
-    isDark: Boolean,
-    formatBadges: String,
-    onClick: () -> Unit
+private fun SectionLabel(
+    text: String,
+    count: Int? = null,
+    trailing: (@Composable () -> Unit)? = null
 ) {
-    val containerColor = if (isDark) Color.White else Color(0xFF121212)
-    val textColor = if (isDark) Color(0xFF111111) else Color.White
-    val subColor = if (isDark) Color(0xFF52525B) else Color(0xFFA1A1AA)
-    val chipBg = if (isDark) Color(0x14000000) else Color(0x1FFFFFFF)
-
-    Card(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(172.dp)
-            .shadow(
-                elevation = 14.dp,
-                shape = RoundedCornerShape(28.dp),
-                spotColor = PaperPink.copy(alpha = 0.18f),
-                ambientColor = PaperPink.copy(alpha = 0.08f)
-            )
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor)
+            .padding(horizontal = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.linearGradient(
-                        colors = if (isDark) {
-                            listOf(Color.White, Color.White, PaperPink.copy(alpha = 0.14f))
-                        } else {
-                            listOf(Color(0xFF121212), Color(0xFF151214), PaperPink.copy(alpha = 0.25f))
-                        },
-                        start = Offset(0f, 1000f),
-                        end = Offset(1000f, 0f)
-                    )
-                )
-                .padding(20.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                .width(3.dp)
+                .height(14.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(MaterialTheme.colorScheme.primary)
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        if (count != null) {
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = count.toString(),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        trailing?.invoke()
+    }
+}
+
+@Composable
+private fun OpenDocumentCard(
+    isDark: Boolean,
+    formats: List<DocumentFormat>,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(22.dp)
+    val gradient = if (isDark) {
+        listOf(Color(0xFF0B1530), Color(0xFF111318), Color(0xFF111318))
+    } else {
+        listOf(Color(0xFFE8F0FE), Color(0xFFF5F8FF), Color(0xFFFFFFFF))
+    }
+    val borderColor = if (isDark) Color(0xFF1E3A8A).copy(alpha = 0.7f) else Color(0xFFBFDBFE)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Brush.linearGradient(gradient, start = Offset.Zero, end = Offset(900f, 700f)))
+            .border(1.dp, borderColor, shape)
+            .clickable(onClick = onClick)
+            .padding(18.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(if (isDark) PvPrimary.copy(alpha = 0.28f) else PvPrimary.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(chipBg),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = PaperIcons.FileText,
-                        contentDescription = null,
-                        tint = textColor,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(PaperPink)
-                        .padding(horizontal = 14.dp, vertical = 7.dp)
-                ) {
-                    Text(
-                        text = "ÖFFNEN",
-                        color = Color.White,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 0.8.sp
-                    )
-                }
+                Icon(
+                    imageVector = PaperIcons.FileText,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp)
+                )
             }
-
-            Column(modifier = Modifier.align(Alignment.BottomStart)) {
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Datei öffnen",
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Black,
-                    color = textColor,
-                    letterSpacing = (-0.7).sp,
-                    lineHeight = 32.sp
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "$formatBadges · 100 % OFFLINE",
-                    fontSize = 10.5.sp,
+                    text = "Dokument öffnen",
+                    fontSize = 21.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = subColor,
-                    letterSpacing = 0.7.sp
+                    letterSpacing = (-0.3).sp,
+                    color = MaterialTheme.colorScheme.onBackground
                 )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "Wähle eine Datei aus dem Speicher oder tippe sie im Dateimanager an.",
+                    fontSize = 12.5.sp,
+                    lineHeight = 17.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(PvPrimary)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = PaperIcons.Plus,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = "Datei auswählen",
+                color = Color.White,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            formats.forEach { fmt ->
+                FormatPillBadge(label = fmt.badge, accent = fmt.accentColor)
+            }
+            Spacer(Modifier.weight(1f))
+            Text(
+                text = "100 % offline",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun RecentFilesList(
+    recentDocs: List<RecentDocument>,
+    onOpenRecent: (RecentDocument) -> Unit,
+    onRemoveRecent: (String) -> Unit
+) {
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
+    ) {
+        if (recentDocs.isEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(
+                    imageVector = PaperIcons.Clock,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = "Noch keine Dateien geöffnet",
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            recentDocs.forEachIndexed { index, item ->
+                val format = RendererRegistry.findById(item.formatId)?.format ?: DocumentFormat.PlainText
+                if (index > 0) {
+                    HorizontalDivider(
+                        thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.outline,
+                        modifier = Modifier.padding(start = 60.dp)
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onOpenRecent(item) }
+                        .padding(start = 12.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    FormatIconChip(format = format, size = 36.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = item.fileName,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = formatByteSize(item.sizeBytes),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontSize = 11.5.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    FormatPillBadge(label = format.badge, accent = format.accentColor)
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .clickable { onRemoveRecent(item.uriString) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = PaperIcons.Close,
+                            contentDescription = "Entfernen",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun RecentActivityCard(
-    recentDocs: List<RecentDocument>,
-    onOpenRecent: (RecentDocument) -> Unit,
-    onRemoveRecent: (String) -> Unit,
-    onClearRecents: () -> Unit
+private fun FormatGrid(
+    formats: List<DocumentFormat>,
+    onClick: () -> Unit
 ) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        formats.chunked(2).forEach { rowFormats ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                rowFormats.forEach { fmt ->
+                    FormatTile(format = fmt, onClick = onClick, modifier = Modifier.weight(1f))
+                }
+                if (rowFormats.size == 1) {
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FormatTile(
+    format: DocumentFormat,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = RoundedCornerShape(16.dp)
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+        modifier = modifier
+            .fillMaxHeight()
+            .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(22.dp))
-            .padding(16.dp)
+            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
+            .clickable(onClick = onClick)
+            .padding(12.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Icon(
-                    imageVector = PaperIcons.Clock,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(14.dp)
-                )
-                Text(
-                    text = "ZULETZT GEÖFFNET",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            if (recentDocs.isNotEmpty()) {
-                Text(
-                    text = "Leeren",
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = PaperPink,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable(onClick = onClearRecents)
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                )
-            }
+            FormatIconChip(format = format, size = 34.dp)
+            FormatPillBadge(label = format.badge, accent = format.accentColor)
         }
-
         Spacer(Modifier.height(10.dp))
-
-        if (recentDocs.isEmpty()) {
-            Text(
-                text = "NOCH KEINE DATEIEN GEÖFFNET",
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.5.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
-                modifier = Modifier.padding(vertical = 4.dp)
-            )
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                recentDocs.forEach { item ->
-                    val format = RendererRegistry.findById(item.formatId)?.format ?: DocumentFormat.PlainText
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(MaterialTheme.colorScheme.background)
-                            .clickable { onOpenRecent(item) }
-                            .padding(horizontal = 10.dp, vertical = 9.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        FormatIconChip(format = format, size = 36.dp)
-                        Spacer(Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = item.fileName,
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = "${format.badge} · ${formatByteSize(item.sizeBytes)}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontSize = 11.5.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(30.dp)
-                                .clip(CircleShape)
-                                .clickable { onRemoveRecent(item.uriString) },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = PaperIcons.Close,
-                                contentDescription = "Entfernen",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        }
+        Text(
+            text = format.displayName,
+            style = MaterialTheme.typography.titleMedium,
+            fontSize = 14.sp,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = format.description,
+            style = MaterialTheme.typography.bodyMedium,
+            fontSize = 11.5.sp,
+            lineHeight = 15.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
 @Composable
-private fun FormatInfoCard(
-    format: DocumentFormat,
-    onClick: () -> Unit
-) {
+private fun DefaultHandlerHintCard(isDark: Boolean) {
+    val accent = if (isDark) PvEmeraldLight else PvEmerald
+    val shape = RoundedCornerShape(16.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        FormatIconChip(format = format, size = 42.dp)
-        Spacer(Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = format.displayName,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = format.description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        Spacer(Modifier.width(10.dp))
-        FormatPillBadge(label = format.badge, accent = format.accentColor)
-    }
-}
-
-@Composable
-private fun DefaultHandlerHintCard() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(PaperBlue.copy(alpha = 0.10f))
-            .border(1.dp, PaperBlue.copy(alpha = 0.25f), RoundedCornerShape(20.dp))
+            .clip(shape)
+            .background(accent.copy(alpha = if (isDark) 0.08f else 0.07f))
+            .border(1.dp, accent.copy(alpha = 0.28f), shape)
             .padding(14.dp),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(34.dp)
+                .size(32.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(PaperBlue.copy(alpha = 0.18f)),
+                .background(accent.copy(alpha = 0.16f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = PaperIcons.Shield,
                 contentDescription = null,
-                tint = PaperBlue,
-                modifier = Modifier.size(18.dp)
+                tint = accent,
+                modifier = Modifier.size(17.dp)
             )
         }
         Column(modifier = Modifier.weight(1f)) {

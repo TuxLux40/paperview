@@ -55,7 +55,7 @@ data class DocumentFormat(
             description = "Formatierte Vorschau mit Tabellen, Code & Checklisten",
             extensions = setOf("md", "markdown", "mdown", "mkd"),
             mimeTypes = setOf("text/markdown", "text/x-markdown"),
-            accentColor = Color(0xFFF43F5E),
+            accentColor = Color(0xFF8B5CF6),
             capabilities = FormatCapabilities(
                 supportsRawToggle = true,
                 supportsWrapToggle = true,
@@ -73,7 +73,7 @@ data class DocumentFormat(
             description = "Isolierte Offline-Vorschau (JavaScript standardmäßig aus)",
             extensions = setOf("html", "htm", "xhtml"),
             mimeTypes = setOf("text/html", "application/xhtml+xml"),
-            accentColor = Color(0xFF06D6A0),
+            accentColor = Color(0xFF2563EB),
             capabilities = FormatCapabilities(
                 supportsRawToggle = true,
                 supportsWrapToggle = true,
@@ -91,7 +91,7 @@ data class DocumentFormat(
             description = "Baumansicht, Pretty-Print, Filter und Quelltext",
             extensions = setOf("json", "jsonl", "ndjson"),
             mimeTypes = setOf("application/json", "text/json", "application/x-ndjson", "application/jsonlines"),
-            accentColor = Color(0xFFFFD166),
+            accentColor = Color(0xFFD97706),
             capabilities = FormatCapabilities(
                 supportsRawToggle = true,
                 supportsWrapToggle = true,
@@ -109,7 +109,7 @@ data class DocumentFormat(
             description = "Level-, Dienst- und Textfilter mit Ansichtsoptionen",
             extensions = setOf("log", "syslog", "out", "err"),
             mimeTypes = setOf("text/x-log", "application/x-syslog"),
-            accentColor = Color(0xFF38BDF8),
+            accentColor = Color(0xFF059669),
             capabilities = FormatCapabilities(
                 supportsRawToggle = true,
                 supportsWrapToggle = true,

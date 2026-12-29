@@ -1,9 +1,9 @@
 # PaperView
 
-Leichtgewichtiger, 100 % offline-fähiger Android-Standard-Viewer für `.txt`, `.md`, `.html`, `.json` und Syslog/Logs, visuell angelehnt an **PaperKnife+**.
+Leichtgewichtiger, 100 % offline-fähiger Android-Standard-Viewer für `.txt`, `.md`, `.html`, `.json` und Syslog/Logs, mit eigenständiger Gestaltung: kobaltblaues Farbsystem und ein Dokument-mit-Auge als Markenzeichen.
 
 - **Paket:** `io.github.tuxlux40.paperview`
-- **Version:** `0.2.0` (`minSdk 26`, `targetSdk 35`)
+- **Version:** `0.3.0` (`minSdk 26`, `targetSdk 35`)
 - **Berechtigungen:** Keine (`INTERNET`, Speicherzugriff und Backup deaktiviert)
 
 ## Unterstützte Formate

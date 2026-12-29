@@ -8,31 +8,41 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
-    primary = PaperPink,
-    onPrimary = Color.White,
-    secondary = PaperBlue,
-    tertiary = PaperAccent,
-    background = PaperBackgroundDark,
-    surface = PaperSurfaceDark,
-    surfaceVariant = PaperSurfaceMutedDark,
-    outline = PaperBorderDark,
-    onBackground = PaperTextDark,
-    onSurface = PaperTextDark,
-    onSurfaceVariant = PaperTextMutedDark
+    primary = PvPrimaryLight,
+    onPrimary = PvPrimaryDeep,
+    primaryContainer = Color(0xFF172554),
+    onPrimaryContainer = Color(0xFFDBEAFE),
+    secondary = PvEmeraldLight,
+    onSecondary = Color(0xFF022C22),
+    tertiary = PvVioletLight,
+    error = PvCoralLight,
+    background = PvBackgroundDark,
+    surface = PvSurfaceDark,
+    surfaceVariant = PvSurfaceMutedDark,
+    outline = PvBorderDark,
+    outlineVariant = PvBorderDark,
+    onBackground = PvTextDark,
+    onSurface = PvTextDark,
+    onSurfaceVariant = PvTextMutedDark
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = PaperPink,
+    primary = PvPrimary,
     onPrimary = Color.White,
-    secondary = PaperBlue,
-    tertiary = PaperAccent,
-    background = PaperBackgroundLight,
-    surface = PaperSurfaceLight,
-    surfaceVariant = PaperSurfaceMutedLight,
-    outline = PaperBorderLight,
-    onBackground = PaperTextLight,
-    onSurface = PaperTextLight,
-    onSurfaceVariant = PaperTextMutedLight
+    primaryContainer = Color(0xFFDBEAFE),
+    onPrimaryContainer = PvPrimaryDeep,
+    secondary = PvEmerald,
+    onSecondary = Color.White,
+    tertiary = PvViolet,
+    error = PvCoral,
+    background = PvBackgroundLight,
+    surface = PvSurfaceLight,
+    surfaceVariant = PvSurfaceMutedLight,
+    outline = PvBorderLight,
+    outlineVariant = PvBorderLight,
+    onBackground = PvTextLight,
+    onSurface = PvTextLight,
+    onSurfaceVariant = PvTextMutedLight
 )
 
 @Composable

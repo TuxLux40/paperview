@@ -50,7 +50,7 @@ jobs:
             "PaperView ${TAG} is a lightweight offline Android viewer that can be set as the default app for text documents." \
             "" \
             "- Opens TXT, Markdown, HTML, JSON, and syslog/log files." \
-            "- UI inspired by PaperKnife+." \
+            "- Original PaperView design with a cobalt color system and a document-and-eye icon." \
             "- 100% offline, with no internet permission and no storage permission." \
             "- SHA-256 of \`${ASSET}\`: \`${SHA256}\`")
           if gh release view "$TAG" >/dev/null 2>&1; then

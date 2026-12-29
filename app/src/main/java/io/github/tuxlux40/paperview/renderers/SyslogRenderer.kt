@@ -39,9 +39,9 @@ import io.github.tuxlux40.paperview.renderers.syslog.LogEntry
 import io.github.tuxlux40.paperview.renderers.syslog.LogSeverity
 import io.github.tuxlux40.paperview.renderers.syslog.SyslogFilter
 import io.github.tuxlux40.paperview.renderers.syslog.SyslogParser
-import io.github.tuxlux40.paperview.ui.theme.PaperAccent
-import io.github.tuxlux40.paperview.ui.theme.PaperBlue
-import io.github.tuxlux40.paperview.ui.theme.PaperPink
+import io.github.tuxlux40.paperview.ui.theme.PvAmber
+import io.github.tuxlux40.paperview.ui.theme.PvEmerald
+import io.github.tuxlux40.paperview.ui.theme.PvCoral
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.text.NumberFormat
@@ -117,17 +117,17 @@ private fun SyslogView(
                 }
             }
             item {
-                SeverityChip("Error", severityCounts[LogSeverity.ERROR] ?: 0, LogSeverity.ERROR in selectedSeverities, PaperPink, number) {
+                SeverityChip("Error", severityCounts[LogSeverity.ERROR] ?: 0, LogSeverity.ERROR in selectedSeverities, PvCoral, number) {
                     selectedSeverities = toggle(selectedSeverities, LogSeverity.ERROR)
                 }
             }
             item {
-                SeverityChip("Warn", severityCounts[LogSeverity.WARN] ?: 0, LogSeverity.WARN in selectedSeverities, PaperAccent, number) {
+                SeverityChip("Warn", severityCounts[LogSeverity.WARN] ?: 0, LogSeverity.WARN in selectedSeverities, PvAmber, number) {
                     selectedSeverities = toggle(selectedSeverities, LogSeverity.WARN)
                 }
             }
             item {
-                SeverityChip("Info", severityCounts[LogSeverity.INFO] ?: 0, LogSeverity.INFO in selectedSeverities, PaperBlue, number) {
+                SeverityChip("Info", severityCounts[LogSeverity.INFO] ?: 0, LogSeverity.INFO in selectedSeverities, PvEmerald, number) {
                     selectedSeverities = toggle(selectedSeverities, LogSeverity.INFO)
                 }
             }
@@ -206,9 +206,9 @@ private fun LogRow(
     gutterDigits: Int
 ) {
     val sevColor = when (entry.severity) {
-        LogSeverity.ERROR -> PaperPink
-        LogSeverity.WARN -> PaperAccent
-        LogSeverity.INFO -> PaperBlue
+        LogSeverity.ERROR -> PvCoral
+        LogSeverity.WARN -> PvAmber
+        LogSeverity.INFO -> PvEmerald
         LogSeverity.DEBUG -> if (isDark) Color(0xFF8E8E93) else Color(0xFF6B7280)
         LogSeverity.OTHER -> MaterialTheme.colorScheme.onSurfaceVariant
     }

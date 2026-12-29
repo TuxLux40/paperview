@@ -41,7 +41,7 @@ import io.github.tuxlux40.paperview.core.ThemeMode
 import io.github.tuxlux40.paperview.core.ViewerState
 import io.github.tuxlux40.paperview.ui.screens.HomeScreen
 import io.github.tuxlux40.paperview.ui.screens.ViewerScreen
-import io.github.tuxlux40.paperview.ui.theme.PaperPink
+import io.github.tuxlux40.paperview.ui.theme.PvPrimary
 import io.github.tuxlux40.paperview.ui.theme.PaperViewTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -105,7 +105,7 @@ class MainActivity : ComponentActivity() {
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
-                                    CircularProgressIndicator(color = PaperPink)
+                                    CircularProgressIndicator(color = PvPrimary)
                                     Spacer(Modifier.height(12.dp))
                                     Text(
                                         text = "Dokument wird geladen…",
@@ -171,7 +171,7 @@ class MainActivity : ComponentActivity() {
                             text = { Text(message, modifier = Modifier.padding(top = 4.dp)) },
                             confirmButton = {
                                 TextButton(onClick = { errorDialog = null }) {
-                                    Text("OK", color = PaperPink, fontWeight = FontWeight.Bold)
+                                    Text("OK", color = PvPrimary, fontWeight = FontWeight.Bold)
                                 }
                             }
                         )

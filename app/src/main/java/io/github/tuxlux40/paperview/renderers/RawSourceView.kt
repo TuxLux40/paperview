@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.sp
 import io.github.tuxlux40.paperview.core.LoadedDocument
 import io.github.tuxlux40.paperview.core.SearchUtils
 import io.github.tuxlux40.paperview.core.ViewerState
-import io.github.tuxlux40.paperview.ui.theme.PaperPink
+import io.github.tuxlux40.paperview.ui.theme.PvPrimary
 
 private data class LineMatchInfo(
     val lineIndex: Int,
@@ -93,15 +93,15 @@ fun RawSourceView(
 
     val textColor = MaterialTheme.colorScheme.onBackground
     val mutedColor = if (isDark) Color(0xFF6B7280) else Color(0xFF94A3B8)
-    val gutterBg = if (isDark) Color(0xFF0A0A0A) else Color(0xFFF3F4F6)
+    val gutterBg = if (isDark) Color(0xFF0B0D12) else Color(0xFFEEF1F6)
     val fontFamily = if (state.useMonospace) FontFamily.Monospace else FontFamily.SansSerif
     val fontSize = (14.5f * state.fontScale).sp
     val lineHeight = (22f * state.fontScale).sp
     val gutterDigits = remember(lines.size) { lines.size.toString().length.coerceAtLeast(2) }
     val activeIdx = if (allMatches.isNotEmpty()) state.activeMatchIndex.coerceIn(0, allMatches.lastIndex) else -1
 
-    val highlightNormalBg = if (isDark) Color(0x66FFD166) else Color(0x99FFD166)
-    val highlightActiveBg = PaperPink
+    val highlightNormalBg = if (isDark) Color(0x66FBBF24) else Color(0x80FBBF24)
+    val highlightActiveBg = PvPrimary
     val highlightActiveFg = Color.White
     val highlightNormalFg = if (isDark) Color.White else Color(0xFF1A1A1A)
 

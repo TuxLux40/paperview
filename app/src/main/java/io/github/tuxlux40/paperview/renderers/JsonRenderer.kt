@@ -57,9 +57,9 @@ import io.github.tuxlux40.paperview.renderers.json.JsonParser
 import io.github.tuxlux40.paperview.renderers.json.JsonRow
 import io.github.tuxlux40.paperview.renderers.json.JsonTree
 import io.github.tuxlux40.paperview.renderers.json.JsonValue
-import io.github.tuxlux40.paperview.ui.theme.PaperAccent
-import io.github.tuxlux40.paperview.ui.theme.PaperBlue
-import io.github.tuxlux40.paperview.ui.theme.PaperPink
+import io.github.tuxlux40.paperview.ui.theme.PvAmber
+import io.github.tuxlux40.paperview.ui.theme.PvEmerald
+import io.github.tuxlux40.paperview.ui.theme.PvPrimaryBright
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -143,7 +143,7 @@ private fun ParseErrorBanner(text: String) {
         fontWeight = FontWeight.Bold,
         modifier = Modifier
             .fillMaxWidth()
-            .background(PaperPink)
+            .background(PvPrimaryBright)
             .padding(horizontal = 14.dp, vertical = 8.dp)
     )
 }
@@ -242,7 +242,7 @@ private fun JsonTreeRow(
     onToggle: () -> Unit,
     onCopy: () -> Unit
 ) {
-    val keyColor = PaperPink
+    val keyColor = PvPrimaryBright
     val muted = if (isDark) Color(0xFF8E8E93) else Color(0xFF6B7280)
     val fontSize = (13.5f * state.fontScale).sp
     val indent = (row.depth * 14).dp
@@ -295,8 +295,8 @@ private fun JsonTreeRow(
 
 private fun AnnotatedString.Builder.appendScalar(value: JsonValue, isDark: Boolean) {
     when (value) {
-        is JsonValue.Str -> withStyle(SpanStyle(color = PaperBlue)) { append(JsonParser.quote(value.value)) }
-        is JsonValue.Num -> withStyle(SpanStyle(color = PaperAccent)) { append(value.raw) }
+        is JsonValue.Str -> withStyle(SpanStyle(color = PvEmerald)) { append(JsonParser.quote(value.value)) }
+        is JsonValue.Num -> withStyle(SpanStyle(color = PvAmber)) { append(value.raw) }
         is JsonValue.Bool -> withStyle(SpanStyle(color = if (isDark) Color(0xFFC4B5FD) else Color(0xFF6D28D9))) {
             append(if (value.value) "true" else "false")
         }
@@ -368,12 +368,12 @@ private fun highlightJsonLine(line: String, isDark: Boolean, query: String): Ann
                 var j = i
                 while (j < line.length && line[j] == ' ') j++
                 val isKey = j < line.length && line[j] == ':'
-                withStyle(SpanStyle(color = if (isKey) PaperPink else PaperBlue)) { append(token) }
+                withStyle(SpanStyle(color = if (isKey) PvPrimaryBright else PvEmerald)) { append(token) }
             } else if (c == '-' || c.isDigit()) {
                 val start = i
                 i++
                 while (i < line.length && (line[i].isDigit() || line[i] in ".eE+-")) i++
-                withStyle(SpanStyle(color = PaperAccent)) { append(line.substring(start, i)) }
+                withStyle(SpanStyle(color = PvAmber)) { append(line.substring(start, i)) }
             } else if (line.startsWith("true", i) || line.startsWith("false", i) || line.startsWith("null", i)) {
                 val word = when {
                     line.startsWith("true", i) -> "true"
@@ -397,20 +397,20 @@ private fun highlightJsonLine(line: String, isDark: Boolean, query: String): Ann
     return buildAnnotatedString {
         append(colored)
         SearchUtils.findAllMatches(line, query, 50).forEach { m ->
-            addStyle(SpanStyle(background = PaperAccent.copy(alpha = 0.45f)), m.start, m.end)
+            addStyle(SpanStyle(background = PvAmber.copy(alpha = 0.45f)), m.start, m.end)
         }
     }
 }
 
 @Composable
 internal fun ModeChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    val bg = if (selected) PaperPink else MaterialTheme.colorScheme.surface
+    val bg = if (selected) PvPrimaryBright else MaterialTheme.colorScheme.surface
     val fg = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(bg)
-            .border(1.dp, if (selected) PaperPink else MaterialTheme.colorScheme.outline, RoundedCornerShape(50))
+            .border(1.dp, if (selected) PvPrimaryBright else MaterialTheme.colorScheme.outline, RoundedCornerShape(50))
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 6.dp)
     ) {
@@ -444,12 +444,12 @@ internal fun FilterField(
                 onValueChange = onValueChange,
                 singleLine = true,
                 textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp),
-                cursorBrush = SolidColor(PaperPink),
+                cursorBrush = SolidColor(PvPrimaryBright),
                 modifier = Modifier.fillMaxWidth()
             )
         }
         if (counter != null) {
-            Text(counter, color = PaperPink, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(counter, color = PvPrimaryBright, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

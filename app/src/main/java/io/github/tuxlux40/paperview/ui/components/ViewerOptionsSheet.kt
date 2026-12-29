@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.sp
 import io.github.tuxlux40.paperview.core.DocumentFormat
 import io.github.tuxlux40.paperview.core.ThemeMode
 import io.github.tuxlux40.paperview.core.ViewerState
-import io.github.tuxlux40.paperview.ui.theme.PaperPink
+import io.github.tuxlux40.paperview.ui.theme.PvPrimary
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,7 +68,7 @@ fun ViewerOptionsSheet(
             Text(
                 text = "DARSTELLUNG",
                 style = MaterialTheme.typography.labelSmall,
-                color = PaperPink
+                color = PvPrimary
             )
             Spacer(Modifier.height(14.dp))
 
@@ -136,7 +136,7 @@ fun ViewerOptionsSheet(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(if (selected) PaperPink else Color.Transparent)
+                            .background(if (selected) PvPrimary else Color.Transparent)
                             .clickable { onThemeModeChange(mode) }
                             .padding(vertical = 9.dp),
                         contentAlignment = Alignment.Center
@@ -253,7 +253,7 @@ private fun OptionSwitchRow(
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = Color.White,
-                checkedTrackColor = PaperPink
+                checkedTrackColor = PvPrimary
             )
         )
     }

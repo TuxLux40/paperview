@@ -54,8 +54,8 @@ import io.github.tuxlux40.paperview.core.ViewerState
 import io.github.tuxlux40.paperview.ui.components.FormatPillBadge
 import io.github.tuxlux40.paperview.ui.components.PaperIcons
 import io.github.tuxlux40.paperview.ui.components.ViewerOptionsSheet
-import io.github.tuxlux40.paperview.ui.theme.PaperAccent
-import io.github.tuxlux40.paperview.ui.theme.PaperPink
+import io.github.tuxlux40.paperview.ui.theme.PvAmber
+import io.github.tuxlux40.paperview.ui.theme.PvPrimary
 
 @Composable
 fun ViewerScreen(
@@ -100,7 +100,7 @@ fun ViewerScreen(
             .statusBarsPadding()
             .navigationBarsPadding()
     ) {
-        // Minimal PaperKnife+-style top bar
+        // PaperView document bar: back button, file name with format pill, view actions
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -195,7 +195,7 @@ fun ViewerScreen(
                 Icon(
                     imageVector = PaperIcons.Search,
                     contentDescription = null,
-                    tint = PaperPink,
+                    tint = PvPrimary,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(Modifier.width(8.dp))
@@ -218,7 +218,7 @@ fun ViewerScreen(
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium
                         ),
-                        cursorBrush = SolidColor(PaperPink),
+                        cursorBrush = SolidColor(PvPrimary),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(
                             onSearch = {
@@ -244,7 +244,7 @@ fun ViewerScreen(
                         text = if (state.matchCount == 0) "0" else "${state.activeMatchIndex + 1}/${state.matchCount}",
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (state.matchCount == 0) MaterialTheme.colorScheme.onSurfaceVariant else PaperPink,
+                        color = if (state.matchCount == 0) MaterialTheme.colorScheme.onSurfaceVariant else PvPrimary,
                         modifier = Modifier.padding(horizontal = 6.dp)
                     )
                     MiniIconButton(
@@ -296,7 +296,7 @@ fun ViewerScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(PaperAccent.copy(alpha = 0.16f))
+                    .background(PvAmber.copy(alpha = 0.16f))
                     .padding(horizontal = 16.dp, vertical = 6.dp)
             ) {
                 Text(
@@ -373,7 +373,7 @@ fun ViewerScreen(
                     showJsConfirmDialog = false
                     onStateChange(state.copy(jsEnabled = true))
                 }) {
-                    Text("Aktivieren", color = PaperPink, fontWeight = FontWeight.ExtraBold)
+                    Text("Aktivieren", color = PvPrimary, fontWeight = FontWeight.ExtraBold)
                 }
             },
             dismissButton = {
@@ -392,14 +392,14 @@ private fun TopBarCircleButton(
     highlighted: Boolean = false,
     onClick: () -> Unit
 ) {
-    val bg = if (highlighted) PaperPink else MaterialTheme.colorScheme.surface
+    val bg = if (highlighted) PvPrimary else MaterialTheme.colorScheme.surface
     val tint = if (highlighted) Color.White else MaterialTheme.colorScheme.onSurface
     Box(
         modifier = Modifier
             .size(38.dp)
             .clip(CircleShape)
             .background(bg)
-            .border(1.dp, if (highlighted) PaperPink else MaterialTheme.colorScheme.outline, CircleShape)
+            .border(1.dp, if (highlighted) PvPrimary else MaterialTheme.colorScheme.outline, CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
