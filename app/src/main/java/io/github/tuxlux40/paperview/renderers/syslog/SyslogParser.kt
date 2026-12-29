@@ -1,11 +1,11 @@
 package io.github.tuxlux40.paperview.renderers.syslog
 
 enum class LogSeverity(val label: String) {
-    ERROR("Error"),
-    WARN("Warn"),
+    ERROR("Fehler"),
+    WARN("Warnung"),
     INFO("Info"),
     DEBUG("Debug"),
-    OTHER("Other")
+    OTHER("Sonstige")
 }
 
 data class LogEntry(
@@ -18,7 +18,11 @@ data class LogEntry(
     val severityLabel: String?,
     val message: String,
     val rawLine: String,
-    val continuation: List<String> = emptyList()
+    val continuation: List<String> = emptyList(),
+    /** Thread ID of an Android logcat line. */
+    val tid: String? = null,
+    /** Header, metadata or buffer divider line (for example "--------- beginning of main"). */
+    val isMeta: Boolean = false
 ) {
     fun searchableText(): String = buildString {
         append(rawLine)
@@ -51,6 +55,20 @@ object SyslogParser {
     )
     private val continuationStart = Regex("""^(\s+|at\s+|Caused by:|\.\.\.\s|Suppressed:)""")
 
+    // Android logcat, threadtime format: "MM-DD HH:MM:SS.mmm PID TID L TAG: message" (optional year and UID).
+    private val logcatThreadtime = Regex(
+        """^(?:(\d{4})-)?(\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\.\d{3,6})\s+(?:(\d+)\s+)?(\d+)\s+(\d+)\s+([VDIWEFSA])\s+(.*)$"""
+    )
+    // Android logcat, time format: "MM-DD HH:MM:SS.mmm L/TAG( PID): message".
+    private val logcatTime = Regex(
+        """^(?:\d{4}-)?(\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\.\d{3,6})\s+([VDIWEFSA])/(.+)$"""
+    )
+    // Android logcat, brief format: "L/TAG( PID): message".
+    private val logcatBrief = Regex("""^([VDIWEFSA])/(.+?)\(\s*(\d+)\):\s?(.*)$""")
+    private val logcatDivider = Regex("""^-{3,}\s*(beginning of|switch to)\b.*$""")
+    private val bugreportMeta = Regex("""^(type|osVersion|flags|package|buffers|level|cmdline|build):\s.*$""")
+    private val tagSeparator = Regex(""":\s""")
+
     fun parse(text: String): List<LogEntry> {
         if (text.isEmpty()) return emptyList()
         val lines = text.split('\n')
@@ -71,6 +89,24 @@ object SyslogParser {
                 if (pending != null) cont.add(line) else {
                     // keep blank lines as their own neutral rows only when no entry is open
                 }
+                return@forEachIndexed
+            }
+            if (isMetaLine(line)) {
+                flush()
+                entries.add(
+                    LogEntry(
+                        lineNumber = lineNumber,
+                        timestamp = null,
+                        host = null,
+                        tag = null,
+                        pid = null,
+                        severity = LogSeverity.OTHER,
+                        severityLabel = null,
+                        message = line.trim(),
+                        rawLine = line,
+                        isMeta = true
+                    )
+                )
                 return@forEachIndexed
             }
             val parsed = parseLine(line, lineNumber)
@@ -101,10 +137,35 @@ object SyslogParser {
     }
 
     fun looksLikeSyslog(text: String): Boolean {
+        if (looksLikeLogcat(text)) return true
         val sample = text.lineSequence().filter { it.isNotBlank() }.take(12).toList()
         if (sample.isEmpty()) return false
         val hits = sample.count { parseLine(it, 1) != null }
         return hits >= 1 && hits * 2 >= sample.size
+    }
+
+    /**
+     * Detects Android logcat dumps, including bugreport-style headers such as "type: logcat"
+     * and buffer dividers such as "--------- beginning of main", even when the file ends in .txt.
+     */
+    fun looksLikeLogcat(text: String): Boolean {
+        val sample = text.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.take(60).toList()
+        if (sample.isEmpty()) return false
+        if (sample.any { it.equals("type: logcat", ignoreCase = true) }) return true
+        val logcatLines = sample.count { isLogcatLine(it) }
+        if (sample.any { logcatDivider.matches(it) } && logcatLines >= 1) return true
+        val content = sample.count { !isMetaLine(it) }
+        return logcatLines >= 2 && logcatLines * 2 >= content
+    }
+
+    fun isLogcatLine(line: String): Boolean {
+        val t = line.trimEnd()
+        return logcatThreadtime.matches(t) || logcatTime.matches(t) || logcatBrief.matches(t)
+    }
+
+    private fun isMetaLine(line: String): Boolean {
+        val t = line.trim()
+        return logcatDivider.matches(t) || bugreportMeta.matches(t)
     }
 
     fun isLogFileName(fileName: String?): Boolean {
@@ -125,6 +186,7 @@ object SyslogParser {
 
     private fun parseLine(line: String, lineNumber: Int): LogEntry? {
         val trimmed = line.trimEnd()
+        parseLogcat(trimmed, line, lineNumber)?.let { return it }
         rfc5424.matchEntire(trimmed)?.let { m ->
             val pri = m.groupValues[1].toIntOrNull()
             val ts = m.groupValues[3].nilDash()
@@ -187,6 +249,89 @@ object SyslogParser {
             }
         }
         return null
+    }
+
+
+    private fun parseLogcat(trimmed: String, raw: String, lineNumber: Int): LogEntry? {
+        logcatThreadtime.matchEntire(trimmed)?.let { m ->
+            val year = m.groupValues[1]
+            val ts = (if (year.isNotEmpty()) "$year-" else "") + m.groupValues[2]
+            val uid = m.groupValues[3].ifBlank { null }
+            val pid = m.groupValues[4]
+            val tid = m.groupValues[5]
+            val level = m.groupValues[6]
+            val (tag, message) = splitLogcatTag(m.groupValues[7])
+            return LogEntry(
+                lineNumber = lineNumber,
+                timestamp = ts,
+                host = uid?.let { "UID $it" },
+                tag = tag,
+                pid = pid,
+                severity = severityFromLogcat(level),
+                severityLabel = level,
+                message = message,
+                rawLine = raw,
+                tid = tid
+            )
+        }
+        logcatTime.matchEntire(trimmed)?.let { m ->
+            val ts = m.groupValues[1]
+            val level = m.groupValues[2]
+            val brief = logcatBrief.matchEntire("$level/${m.groupValues[3]}")
+            val tag: String?
+            val pid: String?
+            val message: String
+            if (brief != null) {
+                tag = brief.groupValues[2].trim().ifBlank { null }
+                pid = brief.groupValues[3]
+                message = brief.groupValues[4]
+            } else {
+                val split = splitLogcatTag(m.groupValues[3])
+                tag = split.first
+                pid = null
+                message = split.second
+            }
+            return LogEntry(lineNumber, ts, null, tag, pid, severityFromLogcat(level), level, message, raw)
+        }
+        logcatBrief.matchEntire(trimmed)?.let { m ->
+            val level = m.groupValues[1]
+            return LogEntry(
+                lineNumber = lineNumber,
+                timestamp = null,
+                host = null,
+                tag = m.groupValues[2].trim().ifBlank { null },
+                pid = m.groupValues[3],
+                severity = severityFromLogcat(level),
+                severityLabel = level,
+                message = m.groupValues[4],
+                rawLine = raw
+            )
+        }
+        return null
+    }
+
+    /**
+     * Splits "TAG     : message" of a threadtime line. Very long tags can push the separator out,
+     * for example "OptimoveSDK-r8-map-id-.../cFailed to get ..."; then the first token is the tag.
+     */
+    private fun splitLogcatTag(rest: String): Pair<String?, String> {
+        val sep = tagSeparator.find(rest)
+        if (sep != null) {
+            val tag = rest.substring(0, sep.range.first).trim().ifBlank { null }
+            return tag to rest.substring(sep.range.last + 1)
+        }
+        if (rest.endsWith(":")) return rest.dropLast(1).trim().ifBlank { null } to ""
+        val space = rest.indexOf(' ')
+        if (space > 0) return rest.substring(0, space) to rest.substring(space + 1).trimStart()
+        return null to rest
+    }
+
+    private fun severityFromLogcat(level: String): LogSeverity = when (level) {
+        "E", "F", "A" -> LogSeverity.ERROR
+        "W" -> LogSeverity.WARN
+        "I" -> LogSeverity.INFO
+        "D", "V" -> LogSeverity.DEBUG
+        else -> LogSeverity.OTHER
     }
 
     private fun splitIsoRest(rest: String): Triple<String?, String?, String> {
@@ -288,6 +433,7 @@ object SyslogFilter {
     ): List<LogEntry> {
         val q = query.trim()
         val filtered = entries.filter { entry ->
+            if (entry.isMeta) return@filter q.isEmpty() || entry.rawLine.contains(q, ignoreCase = true)
             val sevOk = severities.isEmpty() || entry.severity in severities
             val tagOk = tags.isEmpty() || (entry.tag != null && entry.tag in tags)
             val textOk = q.isEmpty() || entry.searchableText().contains(q, ignoreCase = true)

@@ -6,7 +6,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 enum class ThemeMode(val label: String) {
-    SYSTEM("System"),
+    SYSTEM("Automatisch"),
     LIGHT("Hell"),
     DARK("Dunkel");
 

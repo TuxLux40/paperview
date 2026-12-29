@@ -171,7 +171,7 @@ class MainActivity : ComponentActivity() {
                             text = { Text(message, modifier = Modifier.padding(top = 4.dp)) },
                             confirmButton = {
                                 TextButton(onClick = { errorDialog = null }) {
-                                    Text("OK", color = PvPrimary, fontWeight = FontWeight.Bold)
+                                    Text("Schließen", color = PvPrimary, fontWeight = FontWeight.Bold)
                                 }
                             }
                         )

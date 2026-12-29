@@ -190,10 +190,10 @@ private fun JsonDocumentView(
             verticalAlignment = Alignment.CenterVertically
         ) {
             ModeChip("Baum", mode == JsonMode.TREE) { mode = JsonMode.TREE }
-            ModeChip("Pretty", mode == JsonMode.PRETTY) { mode = JsonMode.PRETTY }
+            ModeChip("Formatiert", mode == JsonMode.PRETTY) { mode = JsonMode.PRETTY }
             if (mode == JsonMode.TREE) {
-                ModeChip("Alle auf", false) { expanded = JsonTree.containerIds(root) }
-                ModeChip("Alle zu", false) { expanded = emptySet() }
+                ModeChip("Alle öffnen", false) { expanded = JsonTree.containerIds(root) }
+                ModeChip("Alle schließen", false) { expanded = emptySet() }
             }
             ModeChip("Kopieren", false) {
                 copyText(context, "JSON", pretty)

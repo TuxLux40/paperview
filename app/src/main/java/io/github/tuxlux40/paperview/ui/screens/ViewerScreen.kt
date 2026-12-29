@@ -23,6 +23,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +49,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.tuxlux40.paperview.core.DocumentFormat
 import io.github.tuxlux40.paperview.core.LoadedDocument
 import io.github.tuxlux40.paperview.core.RendererRegistry
 import io.github.tuxlux40.paperview.core.ThemeMode
@@ -72,8 +75,14 @@ fun ViewerScreen(
     onMonoFontChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val renderer = remember(document.format.id) {
-        RendererRegistry.findById(document.format.id) ?: RendererRegistry.fallback()
+    // Manual format override so any file can be opened, for example, in the log viewer.
+    var formatOverrideId by remember(document) { mutableStateOf<String?>(null) }
+    val activeFormat = formatOverrideId?.let { RendererRegistry.findById(it)?.format } ?: document.format
+    val activeDocument = remember(document, activeFormat.id) {
+        if (activeFormat.id == document.format.id) document else document.copy(format = activeFormat)
+    }
+    val renderer = remember(activeFormat.id) {
+        RendererRegistry.findById(activeFormat.id) ?: RendererRegistry.fallback()
     }
     var showOptionsSheet by remember { mutableStateOf(false) }
     var showJsConfirmDialog by remember { mutableStateOf(false) }
@@ -126,9 +135,13 @@ fun ViewerScreen(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
-                    FormatPillBadge(
-                        label = document.format.badge,
-                        accent = document.format.accentColor
+                    FormatSwitcher(
+                        current = activeFormat,
+                        detected = document.format,
+                        onSelect = { chosen ->
+                            formatOverrideId = if (chosen.id == document.format.id) null else chosen.id
+                            onStateChange(state.copy(showRaw = false, matchCount = 0, activeMatchIndex = 0))
+                        }
                     )
                 }
                 Text(
@@ -312,7 +325,7 @@ fun ViewerScreen(
 
         // Active modular renderer
         renderer.Content(
-            document = document,
+            document = activeDocument,
             state = state,
             isDark = isDark,
             onMatchCountChanged = { count ->
@@ -330,7 +343,7 @@ fun ViewerScreen(
 
     if (showOptionsSheet) {
         ViewerOptionsSheet(
-            format = document.format,
+            format = activeFormat,
             state = state,
             themeMode = themeMode,
             onDismiss = { showOptionsSheet = false },
@@ -431,5 +444,68 @@ private fun MiniIconButton(
             tint = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
             modifier = Modifier.size(16.dp)
         )
+    }
+}
+
+private fun formatChoiceLabel(format: DocumentFormat): String = when (format.id) {
+    "txt" -> "Text"
+    "md" -> "Markdown"
+    "html" -> "HTML"
+    "json" -> "JSON"
+    "syslog" -> "Protokoll"
+    else -> format.displayName
+}
+
+/** Tappable format pill in the document bar. Opens a menu to switch the viewer manually. */
+@Composable
+private fun FormatSwitcher(
+    current: DocumentFormat,
+    detected: DocumentFormat,
+    onSelect: (DocumentFormat) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(onClickLabel = "Format wechseln") { expanded = true }
+        ) {
+            FormatPillBadge(
+                label = "${current.badge} ▾",
+                accent = current.accentColor
+            )
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            Text(
+                text = "Anzeigen als",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+            )
+            RendererRegistry.displayOrderedFormats().forEach { format ->
+                val selected = format.id == current.id
+                DropdownMenuItem(
+                    text = {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FormatPillBadge(label = format.badge, accent = format.accentColor)
+                            Text(
+                                text = formatChoiceLabel(format) + if (format.id == detected.id) " (erkannt)" else "",
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selected) PvPrimary else MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    },
+                    onClick = {
+                        expanded = false
+                        onSelect(format)
+                    }
+                )
+            }
+        }
     }
 }

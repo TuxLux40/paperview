@@ -3,6 +3,18 @@
 
     <!-- Strictly offline: no INTERNET, no storage, no tracking permissions. -->
 
+    <!-- Lets resolveActivity see the system settings screens on Android 11 and newer. -->
+    <queries>
+        <intent>
+            <action android:name="android.settings.APP_OPEN_BY_DEFAULT_SETTINGS" />
+            <data android:scheme="package" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.APPLICATION_DETAILS_SETTINGS" />
+            <data android:scheme="package" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"

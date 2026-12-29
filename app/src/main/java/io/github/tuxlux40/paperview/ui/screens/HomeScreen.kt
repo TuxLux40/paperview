@@ -27,6 +27,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import io.github.tuxlux40.paperview.core.DefaultAppSettings
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -118,7 +126,7 @@ fun HomeScreen(
                     ) {
                         Icon(
                             imageVector = if (isDark) PaperIcons.Sun else PaperIcons.Moon,
-                            contentDescription = "Theme umschalten",
+                            contentDescription = "Erscheinungsbild umschalten",
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(18.dp)
                         )
@@ -499,12 +507,17 @@ private fun FormatTile(
 private fun DefaultHandlerHintCard(isDark: Boolean) {
     val accent = if (isDark) PvEmeraldLight else PvEmerald
     val shape = RoundedCornerShape(16.dp)
+    val context = LocalContext.current
+    var showDialog by remember { mutableStateOf(false) }
+    var openFailed by remember { mutableStateOf(false) }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
             .background(accent.copy(alpha = if (isDark) 0.08f else 0.07f))
             .border(1.dp, accent.copy(alpha = 0.28f), shape)
+            .clickable { openFailed = false; showDialog = true }
             .padding(14.dp),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -525,18 +538,66 @@ private fun DefaultHandlerHintCard(isDark: Boolean) {
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Als Standard-App nutzen",
+                text = "Als Standard einstellen",
                 style = MaterialTheme.typography.titleMedium,
                 fontSize = 13.5.sp,
                 color = MaterialTheme.colorScheme.onBackground
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = "Öffne im Dateimanager eine .txt-, .md-, .html-, .json- oder .log-Datei, wähle PaperView und tippe auf „Immer“.",
+                text = "Tippe hier, um zu sehen, wie PaperView zur Standard-App für Textdateien wird.",
                 style = MaterialTheme.typography.bodyMedium,
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+    }
+
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Als Standard einstellen", fontWeight = FontWeight.ExtraBold) },
+            text = {
+                Column {
+                    Text(
+                        text = "Android erlaubt Apps nicht, sich selbst als Standard festzulegen. " +
+                            "In den App-Einstellungen von PaperView findest du unter „Als Standard öffnen“ die unterstützten Links.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = "Tipp: Tippe im Dateimanager auf eine .txt-, .md-, .html-, .json- oder .log-Datei → „Öffnen mit“ → PaperView → „Immer“.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    if (openFailed) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            text = "Die App-Einstellungen konnten nicht geöffnet werden. Öffne sie manuell: Einstellungen → Apps → PaperView.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val result = DefaultAppSettings.open(context)
+                    if (result == DefaultAppSettings.Result.FAILED) {
+                        openFailed = true
+                    } else {
+                        showDialog = false
+                    }
+                }) {
+                    Text("App-Einstellungen öffnen", color = PvPrimary, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDialog = false }) {
+                    Text("Schließen", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        )
     }
 }

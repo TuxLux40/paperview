@@ -178,7 +178,7 @@ fun ViewerOptionsSheet(
                 }
                 if (format.capabilities.supportsFontFamilyToggle) {
                     OptionSwitchRow(
-                        title = "Monospace-Schrift",
+                        title = "Festbreitenschrift",
                         subtitle = "Feste Zeichenbreite für Code und Tabellen",
                         checked = state.useMonospace,
                         onCheckedChange = onMonoFontChange

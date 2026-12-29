@@ -88,7 +88,7 @@ data class DocumentFormat(
             id = "json",
             displayName = "JSON",
             badge = "JSON",
-            description = "Baumansicht, Pretty-Print, Filter und Quelltext",
+            description = "Baumansicht, formatierte Ansicht, Filter und Quelltext",
             extensions = setOf("json", "jsonl", "ndjson"),
             mimeTypes = setOf("application/json", "text/json", "application/x-ndjson", "application/jsonlines"),
             accentColor = Color(0xFFD97706),
@@ -104,9 +104,9 @@ data class DocumentFormat(
 
         val Syslog = DocumentFormat(
             id = "syslog",
-            displayName = "Syslog / Logs",
+            displayName = "Protokolle",
             badge = "LOG",
-            description = "Level-, Dienst- und Textfilter mit Ansichtsoptionen",
+            description = "Syslog und Android-Logcat mit Schweregrad-, Dienst- und Textfilter",
             extensions = setOf("log", "syslog", "out", "err"),
             mimeTypes = setOf("text/x-log", "application/x-syslog"),
             accentColor = Color(0xFF059669),
